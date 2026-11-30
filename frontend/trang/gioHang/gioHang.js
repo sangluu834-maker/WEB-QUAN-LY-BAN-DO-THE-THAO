@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!gioHang.danhSach.length) {  
       vung.replaceChildren(taoTheTrong('Giỏ hàng đang trống. Hãy xem sản phẩm để bắt đầu mua sắm.'));
       return;
-    }
+    }  
     vung.innerHTML = `
       <div class="bang-khung"><table>
         <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr></thead>
