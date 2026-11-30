@@ -2,7 +2,7 @@
 import { dinhDangTienTe } from '../dungChung/dinhDang.js';
 import { thoatHtml } from '../dungChung/giaoDien.js';
 import {
-  doiTrangThaiSoSanh,
+  doiTrangThaiSoSanh,  
   doiTrangThaiYeuThich,
   laSanPhamDangSoSanh,
   laSanPhamYeuThich,
