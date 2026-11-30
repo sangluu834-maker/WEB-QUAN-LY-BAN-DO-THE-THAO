@@ -7,9 +7,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const thongBao = document.querySelector('#thong-bao-gio-hang');
   if (!yeuCauDangNhap()) return;
 
-  async function taiGioHang() {
+  async function taiGioHang() {  
     const gioHang = await api.get('/gio-hang');
-    if (!gioHang.danhSach.length) {
+    if (!gioHang.danhSach.length) {  
       vung.replaceChildren(taoTheTrong('Giỏ hàng đang trống. Hãy xem sản phẩm để bắt đầu mua sắm.'));
       return;
     }
