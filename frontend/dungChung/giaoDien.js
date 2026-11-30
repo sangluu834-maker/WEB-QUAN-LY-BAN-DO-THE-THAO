@@ -5,7 +5,7 @@ export function thoatHtml(giaTri = '') {
   return String(giaTri).replace(/[&<>"']/g, (kyTu) => ({
     '&': '&amp;',
     '<': '&lt;',
-    '>': '&gt;',
+    '>': '&gt;',    
     '"': '&quot;',
     "'": '&#39;',
   })[kyTu]);
