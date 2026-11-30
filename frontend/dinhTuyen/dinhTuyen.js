@@ -9,7 +9,7 @@ export const BAN_DO_DUONG_DAN = {
   '/gio-hang': 'trang/gioHang/index.html',
   '/thanh-toan': 'trang/thanhToan/index.html',
   '/dang-nhap': 'trang/dangNhap/index.html',
-  '/tai-khoan': 'trang/taiKhoan/index.html',
+  '/tai-khoan': 'trang/taiKhoan/index.html',  
   '/don-hang': 'trang/theoDoiDonHang/index.html',
   '/danh-gia': 'trang/danhGiaSanPham/index.html',
   '/quan-tri': 'trang/quanTri/index.html',
