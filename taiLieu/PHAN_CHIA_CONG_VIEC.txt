@@ -25,7 +25,7 @@ Thong tin chung:
 
 
 
-[Thanh vien 1:Chu Minh Son] - Backend Lead & Authentication
+[Thanh vien 1:Luu Van Sang] - Backend Lead & Authentication
 
   + Linh vuc: Core Server, Middleware, Bao mat, Tai khoan
 
@@ -43,7 +43,7 @@ Thong tin chung:
 
 
 
-[Thanh vien 4:Luu Van Sang] - Frontend Admin & UI/UX
+[Thanh vien 4:Chu Minh Son] - Frontend Admin & UI/UX
 
   + Linh vuc: Giao dien Quan tri (Admin Dashboard, Quan ly kho, Doanh thu)
 
