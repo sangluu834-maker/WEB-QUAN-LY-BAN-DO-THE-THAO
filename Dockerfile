@@ -2,7 +2,6 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0
 WORKDIR /app
 COPY . .
 
-RUN rm -f /app/database/quan_ly_sportshop.sqlite /app/database/quan_ly_sportshop.sqlite-wal /app/database/quan_ly_sportshop.sqlite-shm
 
 WORKDIR /app/backend/SportShop.Mvc
 RUN dotnet build -c Release
