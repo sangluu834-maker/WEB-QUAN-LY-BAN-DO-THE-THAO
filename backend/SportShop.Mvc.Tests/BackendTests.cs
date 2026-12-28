@@ -15,6 +15,8 @@ using SportShop.Mvc.Services;
 
 namespace SportShop.Mvc.Tests;
 
+// SportShopFactory đặt biến môi trường dùng chung (đường dẫn CSDL), nên các lớp dùng nó phải chạy tuần tự.
+[Collection("SportShopApp")]
 public sealed class BackendTests : IClassFixture<SportShopFactory>
 {
     private readonly SportShopFactory _factory;
@@ -417,16 +419,23 @@ public sealed class BackendTests : IClassFixture<SportShopFactory>
 public sealed class SportShopFactory : WebApplicationFactory<Program>
 {
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"sportshop-test-{Guid.NewGuid():N}.sqlite");
+    public string ImageFolder { get; } = Path.Combine(Path.GetTempPath(), $"sportshop-test-images-{Guid.NewGuid():N}");
     private const string JwtSecret = "sportshop-integration-test-secret-minimum-32-bytes";
 
     public SportShopFactory()
     {
         Environment.SetEnvironmentVariable("JWT_SECRET", JwtSecret);
         Environment.SetEnvironmentVariable("DUONG_DAN_CSDL", _databasePath);
+        Environment.SetEnvironmentVariable("THU_MUC_ANH_SAN_PHAM", ImageFolder);
     }
 
+    // Truyền thẳng cấu hình vào host (không chỉ qua biến môi trường) để một factory khác
+    // xóa biến môi trường cũng không làm kiểm thử rơi về CSDL thật ./database/quan_ly_sportshop.sqlite.
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment("Development")
+            .UseSetting("JWT_SECRET", JwtSecret)
+            .UseSetting("DUONG_DAN_CSDL", _databasePath)
+            .UseSetting("THU_MUC_ANH_SAN_PHAM", ImageFolder);
 
     protected override void Dispose(bool disposing)
     {
@@ -440,5 +449,8 @@ public sealed class SportShopFactory : WebApplicationFactory<Program>
         }
         Environment.SetEnvironmentVariable("JWT_SECRET", null);
         Environment.SetEnvironmentVariable("DUONG_DAN_CSDL", null);
+        Environment.SetEnvironmentVariable("THU_MUC_ANH_SAN_PHAM", null);
+        if (Directory.Exists(ImageFolder))
+            Directory.Delete(ImageFolder, recursive: true);
     }
 }

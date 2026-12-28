@@ -90,6 +90,85 @@ document.addEventListener('DOMContentLoaded', async () => {
       </tbody></table></div>`;
   }
 
+  // ----- Màu sắc và ảnh theo màu -----
+  function taoKhuVucMau(sanPham) {
+    const mauSacs = sanPham.mauSacs || [];
+    return `<section class="khu-vuc-mau">
+      <h4>Màu sắc (mỗi màu một ảnh; màu chưa có ảnh sẽ dùng ảnh sản phẩm)</h4>
+      ${mauSacs.length ? `<div class="bang-khung"><table><thead><tr><th>Ảnh</th><th>Màu</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        ${mauSacs.map((mau) => `<tr>
+          <td><img class="anh-nho" src="${thoatHtml(mau.hinhAnh || sanPham.hinhAnh || '/hinh-anh-san-pham/san-pham-placeholder.svg')}" alt=""
+            ${mau.hinhAnh ? '' : 'style="opacity:.4" title="Chưa có ảnh riêng, đang dùng ảnh sản phẩm"'}></td>
+          <td>${/^#[0-9A-Fa-f]{6}$/.test(mau.maHex || '') ? `<span class="cham-mau-nho" style="background:${mau.maHex}"></span>` : ''}
+            ${thoatHtml(mau.ten)} <small>#${Number(mau.id)}</small></td>
+          <td>${mau.trangThai === 'dang_ban' ? 'Đang dùng' : 'Ngừng'}</td>
+          <td>
+            <label class="nut nut-nho">Tải ảnh<input class="tep-anh-mau" data-id="${Number(mau.id)}" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+            ${mau.hinhAnh ? `<button class="nut nut-phu nut-nho nut-bo-anh-mau" data-id="${Number(mau.id)}" type="button">Bỏ ảnh</button>` : ''}
+            <button class="nut nut-phu nut-nho nut-sua-mau" data-id="${Number(mau.id)}" type="button">Sửa</button>
+            ${mau.trangThai === 'dang_ban' ? `<button class="nut nut-nguy-hiem nut-nho nut-ngung-mau" data-id="${Number(mau.id)}" type="button">Ngừng</button>` : ''}
+          </td></tr>`).join('')}
+      </tbody></table></div>` : '<p>Chưa có màu. Sản phẩm đang dùng ảnh chính.</p>'}
+      <form class="form-them-mau thanh-cong-cu" data-product-id="${Number(sanPham.id)}">
+        <label class="truong">Tên màu<input name="ten" maxlength="50" required></label>
+        <label class="truong">Mã màu (#RRGGBB)<input name="maHex" maxlength="7" pattern="#[0-9A-Fa-f]{6}" placeholder="#1E40AF"></label>
+        <button class="nut nut-nho" type="submit">Thêm màu</button>
+      </form>
+    </section>`;
+  }
+
+  function ganSuKienMau(danhSach) {
+    const tatCaMau = danhSach.flatMap((sanPham) => sanPham.mauSacs || []);
+    const lamMoi = async (thongDiep) => {
+      hienThiThongBao(thongBao, thongDiep);
+      await taiSanPham();
+    };
+    vungSanPham.querySelectorAll('.form-them-mau').forEach((form) => form.addEventListener('submit', async (suKien) => {
+      suKien.preventDefault();
+      const duLieu = Object.fromEntries(new FormData(form).entries());
+      try {
+        await api.post(`/san-pham/${form.dataset.productId}/mau`, { ten: duLieu.ten, maHex: duLieu.maHex || null });
+        await lamMoi('Đã thêm màu.');
+      } catch (loi) { xuLyLoi(thongBao, loi); }
+    }));
+    vungSanPham.querySelectorAll('.tep-anh-mau').forEach((input) => input.addEventListener('change', async () => {
+      const tep = input.files?.[0];
+      if (!tep) return;
+      const duLieu = new FormData();
+      duLieu.append('tep', tep);
+      try {
+        await api.taiTep(`/san-pham/mau/${input.dataset.id}/hinh-anh`, duLieu);
+        await lamMoi('Đã tải ảnh cho màu.');
+      } catch (loi) { xuLyLoi(thongBao, loi); }
+    }));
+    vungSanPham.querySelectorAll('.nut-bo-anh-mau').forEach((nut) => nut.addEventListener('click', async () => {
+      if (!window.confirm('Bỏ ảnh riêng của màu này? Màu sẽ dùng ảnh sản phẩm.')) return;
+      try {
+        await api.put(`/san-pham/mau/${nut.dataset.id}/hinh-anh`, { hinhAnh: null });
+        await lamMoi('Đã bỏ ảnh của màu.');
+      } catch (loi) { xuLyLoi(thongBao, loi); }
+    }));
+    vungSanPham.querySelectorAll('.nut-sua-mau').forEach((nut) => nut.addEventListener('click', async () => {
+      const mau = tatCaMau.find((item) => item.id === Number(nut.dataset.id));
+      if (!mau) return;
+      const ten = window.prompt('Tên màu', mau.ten);
+      if (ten === null) return;
+      const maHex = window.prompt('Mã màu #RRGGBB (để trống nếu không có)', mau.maHex || '');
+      if (maHex === null) return;
+      try {
+        await api.put(`/san-pham/mau/${mau.id}`, { ten, maHex: maHex || null, thuTu: mau.thuTu });
+        await lamMoi('Đã cập nhật màu.');
+      } catch (loi) { xuLyLoi(thongBao, loi); }
+    }));
+    vungSanPham.querySelectorAll('.nut-ngung-mau').forEach((nut) => nut.addEventListener('click', async () => {
+      if (!window.confirm('Ngừng sử dụng màu này?')) return;
+      try {
+        await api.del(`/san-pham/mau/${nut.dataset.id}`);
+        await lamMoi('Đã ngừng sử dụng màu.');
+      } catch (loi) { xuLyLoi(thongBao, loi); }
+    }));
+  }
+
   async function taiSanPham() {
     const ketQua = await api.get('/san-pham/quan-tri?trang=1&soLuongMoiTrang=100');
     const danhSach = ketQua.danhSach;
@@ -102,7 +181,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         <td>${thoatHtml(muc.ten)}<br><small>${thoatHtml([muc.thuongHieu, muc.monTheThao].filter(Boolean).join(' · '))}</small></td>
         <td>${thoatHtml(muc.tenDanhMuc || 'Chưa phân loại')}</td>
         <td>${dinhDangTienTe(muc.gia)}</td><td>${Number(muc.soLuongTon)}</td>
-        <td><details><summary>${(muc.bienThes || []).length} biến thể</summary>
+        <td><details><summary>${(muc.bienThes || []).length} biến thể · ${(muc.mauSacs || []).filter((m) => m.trangThai === 'dang_ban').length} màu</summary>
+          ${taoKhuVucMau(muc)}
           <div class="bang-khung"><table><thead><tr><th>SKU</th><th>Size / màu</th><th>Tồn / ngưỡng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
             ${(muc.bienThes || []).map((bt) => `<tr>
               <td>${thoatHtml(bt.sku)}</td><td>${thoatHtml([bt.kichThuoc, bt.mauSac].filter(Boolean).join(' / ') || 'Mặc định')}</td>
@@ -119,7 +199,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="luoi-form">
               <label class="truong">SKU (tự tạo nếu trống)<input name="sku" maxlength="64"></label>
               <label class="truong">Size<input name="kichThuoc" maxlength="32"></label>
-              <label class="truong">Màu<input name="mauSac" maxlength="50"></label>
+              <label class="truong">Màu<select name="mauId">
+                <option value="">— Không màu / màu mới —</option>
+                ${(muc.mauSacs || []).filter((m) => m.trangThai === 'dang_ban').map((m) => `<option value="${Number(m.id)}">${thoatHtml(m.ten)}</option>`).join('')}
+              </select></label>
+              <label class="truong">Hoặc nhập màu mới<input name="mauSac" maxlength="50"></label>
               <label class="truong">Tồn ban đầu<input name="soLuongTon" type="number" min="0" value="0" required></label>
               <label class="truong">Ngưỡng cảnh báo<input name="nguongCanhBao" type="number" min="0" value="5" required></label>
             </div><button class="nut nut-nho" type="submit">Lưu biến thể</button>
@@ -148,12 +232,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       const duLieu = Object.fromEntries(new FormData(form).entries());
       duLieu.soLuongTon = Number(duLieu.soLuongTon);
       duLieu.nguongCanhBao = Number(duLieu.nguongCanhBao);
+      if (duLieu.mauId) {
+        duLieu.mauId = Number(duLieu.mauId);
+        delete duLieu.mauSac;
+      } else {
+        delete duLieu.mauId;
+      }
       try {
         await api.post(`/san-pham/${form.dataset.productId}/bien-the`, duLieu);
         hienThiThongBao(thongBao, 'Đã thêm biến thể.');
         await Promise.all([taiSanPham(), taiCanhBao()]);
       } catch (loi) { xuLyLoi(thongBao, loi); }
     }));
+    ganSuKienMau(danhSach);
     vungSanPham.querySelectorAll('.nut-sua-bien-the').forEach((nut) => nut.addEventListener('click', async () => {
       const variant = danhSach.flatMap((product) => product.bienThes || []).find((item) => item.id === Number(nut.dataset.id));
       if (!variant) return;

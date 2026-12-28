@@ -64,6 +64,8 @@ builder.Services
 builder.Services.AddDbContext<SportShopDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<InventoryService>();
+builder.Services.AddScoped<ProductColorService>();
+builder.Services.AddScoped<ImageStorageService>();
 builder.Services.AddScoped<OrderMaintenanceService>();
 builder.Services.AddHostedService<OrderMaintenanceHostedService>();
 

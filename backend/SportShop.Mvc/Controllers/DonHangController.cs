@@ -164,7 +164,7 @@ public sealed class DonHangController(SportShopDbContext db, InventoryService in
     private async Task<IActionResult> GetOrder(int id, int accountId, bool isAdmin)
     {
         var order = await db.DonHang.AsNoTracking().Include(x => x.ChiTiet).ThenInclude(x => x.SanPham)
-            .Include(x => x.ChiTiet).ThenInclude(x => x.BienThe)
+            .Include(x => x.ChiTiet).ThenInclude(x => x.BienThe).ThenInclude(x => x!.Mau)
             .SingleOrDefaultAsync(x => x.Id == id && (isAdmin || x.TaiKhoanId == accountId));
         return order is null
             ? Failure(StatusCodes.Status404NotFound, "Không tìm thấy đơn hàng")
@@ -174,7 +174,7 @@ public sealed class DonHangController(SportShopDbContext db, InventoryService in
     private async Task<object?> OrderView(int id)
     {
         var order = await db.DonHang.AsNoTracking().Include(x => x.ChiTiet).ThenInclude(x => x.SanPham)
-            .Include(x => x.ChiTiet).ThenInclude(x => x.BienThe)
+            .Include(x => x.ChiTiet).ThenInclude(x => x.BienThe).ThenInclude(x => x!.Mau)
             .SingleOrDefaultAsync(x => x.Id == id);
         return order is null ? null : OrderView(order);
     }
@@ -186,7 +186,8 @@ public sealed class DonHangController(SportShopDbContext db, InventoryService in
         chiTiet = order.ChiTiet.Select(x => new
         {
             x.Id, x.DonHangId, x.SanPhamId, x.SoLuong, x.DonGia,
-            ten = x.SanPham.Ten, hinhAnh = x.SanPham.HinhAnh,
+            ten = x.SanPham.Ten,
+            hinhAnh = string.IsNullOrEmpty(x.BienThe?.Mau?.HinhAnh) ? x.SanPham.HinhAnh : x.BienThe!.Mau!.HinhAnh,
             sku = x.BienThe == null ? null : x.BienThe.Sku,
             kichThuoc = x.BienThe == null ? null : x.BienThe.KichThuoc,
             mauSac = x.BienThe == null ? null : x.BienThe.MauSac,

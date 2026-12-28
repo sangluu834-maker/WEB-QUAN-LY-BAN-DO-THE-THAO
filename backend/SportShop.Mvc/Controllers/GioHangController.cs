@@ -109,7 +109,9 @@ public sealed class GioHangController(SportShopDbContext db) : ApiControllerBase
                 sanPhamId = x.SanPhamId,
                 ten = x.SanPham.Ten,
                 gia = x.SanPham.Gia,
-                hinhAnh = x.SanPham.HinhAnh,
+                hinhAnh = x.BienThe != null && x.BienThe.Mau != null && x.BienThe.Mau.HinhAnh != null && x.BienThe.Mau.HinhAnh != ""
+                    ? x.BienThe.Mau.HinhAnh
+                    : x.SanPham.HinhAnh,
                 sku = x.BienThe == null ? null : x.BienThe.Sku,
                 kichThuoc = x.BienThe == null ? null : x.BienThe.KichThuoc,
                 mauSac = x.BienThe == null ? null : x.BienThe.MauSac,

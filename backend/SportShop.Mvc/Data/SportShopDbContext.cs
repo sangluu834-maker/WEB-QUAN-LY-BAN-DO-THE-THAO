@@ -9,6 +9,7 @@ public sealed class SportShopDbContext(DbContextOptions<SportShopDbContext> opti
     public DbSet<Category> DanhMuc => Set<Category>();
     public DbSet<Product> SanPham => Set<Product>();
     public DbSet<ProductVariant> BienTheSanPham => Set<ProductVariant>();
+    public DbSet<ProductColor> MauSanPham => Set<ProductColor>();
     public DbSet<InventoryMovement> LichSuTonKho => Set<InventoryMovement>();
     public DbSet<CartItem> GioHang => Set<CartItem>();
     public DbSet<Order> DonHang => Set<Order>();
@@ -56,6 +57,19 @@ public sealed class SportShopDbContext(DbContextOptions<SportShopDbContext> opti
         modelBuilder.Entity<ProductVariant>().HasIndex(x => x.SanPhamId);
         modelBuilder.Entity<ProductVariant>().HasOne(x => x.SanPham).WithMany(x => x.BienThes)
             .HasForeignKey(x => x.SanPhamId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<ProductColor>().ToTable(table =>
+        {
+            table.HasCheckConstraint("ck_san_pham_mau_ten", "length(trim(ten)) > 0");
+            table.HasCheckConstraint("ck_san_pham_mau_trangThai", "trangThai IN ('dang_ban', 'ngung_kinh_doanh')");
+        });
+        modelBuilder.Entity<ProductColor>().Property(x => x.Ten).UseCollation("NOCASE");
+        modelBuilder.Entity<ProductColor>().HasIndex(x => new { x.SanPhamId, x.Ten }).IsUnique()
+            .HasDatabaseName("ux_san_pham_mau_sanPhamId_ten");
+        modelBuilder.Entity<ProductColor>().HasOne(x => x.SanPham).WithMany(x => x.MauSacs)
+            .HasForeignKey(x => x.SanPhamId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ProductVariant>().HasIndex(x => x.MauId);
+        modelBuilder.Entity<ProductVariant>().HasOne(x => x.Mau).WithMany(x => x.BienThes)
+            .HasForeignKey(x => x.MauId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Product>()
             .HasIndex(x => x.ThuongHieu);
         modelBuilder.Entity<Product>()

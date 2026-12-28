@@ -39,16 +39,40 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const sanPham = await api.get(`/san-pham/${id}`);
     const bienThes = sanPham.bienThes || [];
+    const anhMacDinh = sanPham.hinhAnh || '/hinh-anh-san-pham/san-pham-placeholder.svg';
+    // Chỉ hiện các màu có biến thể đang bán. Sản phẩm cũ chưa có màu giữ cách chọn cũ và ảnh hiện tại.
+    const mauSacs = (sanPham.mauSacs || []).filter((mau) => bienThes.some((bienThe) => bienThe.mauId === mau.id));
+    const coChonMau = mauSacs.length > 0;
+    const bienTheCuaMau = (mauId) => bienThes.filter((bienThe) => bienThe.mauId === mauId);
+    const conHang = (danhSach) => danhSach.some((bienThe) => Number(bienThe.soLuongTon) > 0);
+    const oMau = (mau) => {
+      const hetHang = !conHang(bienTheCuaMau(mau.id));
+      const mauHex = /^#[0-9A-Fa-f]{6}$/.test(mau.maHex || '') ? mau.maHex : '';
+      const noiDung = mau.hinhAnh
+        ? `<img src="${thoatHtml(mau.hinhAnh)}" alt="" loading="lazy">`
+        : mauHex ? `<span class="cham-mau" style="background:${mauHex}"></span>` : `<span>${thoatHtml(mau.ten)}</span>`;
+      return `<button type="button" class="o-mau${hetHang ? ' het-hang' : ''}" data-mau-id="${Number(mau.id)}"
+        aria-pressed="false" title="${thoatHtml(mau.ten)}${hetHang ? ' (hết hàng)' : ''}" aria-label="Màu ${thoatHtml(mau.ten)}">${noiDung}</button>`;
+    };
     document.title = `${sanPham.ten} | SportShop`;
     vungChiTiet.innerHTML = `
-      <img src="${thoatHtml(sanPham.hinhAnh || '/hinh-anh-san-pham/san-pham-placeholder.svg')}" alt="${thoatHtml(sanPham.ten)}">
+      <img id="anh-chinh-san-pham" src="${thoatHtml(anhMacDinh)}" alt="${thoatHtml(sanPham.ten)}">
       <div>
         <p class="mo-ta">${thoatHtml(sanPham.tenDanhMuc || 'Đồ thể thao')}</p>
         <h1>${thoatHtml(sanPham.ten)}</h1>
         <p>${thoatHtml([sanPham.thuongHieu, sanPham.monTheThao].filter(Boolean).join(' · '))}</p>
         <p class="gia-lon">${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(sanPham.gia)}</p>
         <p>${thoatHtml(sanPham.moTa || 'Sản phẩm thể thao chất lượng cao.')}</p>
-        ${bienThes.length > 1 ? `<label class="truong">Size / màu / SKU
+        ${coChonMau ? `
+          <div class="chon-phan-loai">
+            <p class="tieu-de-phan-loai">Màu: <strong id="ten-mau-chon"></strong></p>
+            <div class="danh-sach-mau" role="group" aria-label="Chọn màu">${mauSacs.map(oMau).join('')}</div>
+          </div>
+          <div class="chon-phan-loai" id="nhom-chon-size" hidden>
+            <p class="tieu-de-phan-loai">Size</p>
+            <div class="danh-sach-size" id="danh-sach-size" role="group" aria-label="Chọn size"></div>
+          </div>`
+        : bienThes.length > 1 ? `<label class="truong">Size / màu / SKU
           <select id="bien-the-mua">${bienThes.map((bienThe) => `<option value="${Number(bienThe.id)}" ${Number(bienThe.soLuongTon) < 1 ? 'disabled' : ''}>
             ${thoatHtml([bienThe.kichThuoc, bienThe.mauSac, bienThe.sku].filter(Boolean).join(' · '))} — tồn ${Number(bienThe.soLuongTon)}
           </option>`).join('')}</select>
@@ -67,26 +91,87 @@ document.addEventListener('DOMContentLoaded', async () => {
       hienThiThongBao(thongBao, loi.message || 'Không thể lưu lịch sử xem sản phẩm.', 'loi');
     }
 
+    const anhChinh = document.querySelector('#anh-chinh-san-pham');
     const selectBienThe = document.querySelector('#bien-the-mua');
     const inputSoLuong = document.querySelector('#so-luong-mua');
     const nutThemGio = document.querySelector('#nut-them-gio');
     const vungTonKho = document.querySelector('#ton-kho-bien-the');
-    function capNhatBienThe() {
-      const bienThe = bienThes.find((item) => item.id === Number(selectBienThe?.value)) || bienThes[0];
+    let mauDangChon = null;
+    let bienTheDangChon = null;
+
+    function hienThiBienThe(bienThe, goiY) {
       const tonKho = Number(bienThe?.soLuongTon || 0);
       vungTonKho.textContent = bienThe
         ? `${bienThe.sku}${bienThe.kichThuoc || bienThe.mauSac ? ` · ${[bienThe.kichThuoc, bienThe.mauSac].filter(Boolean).join(' / ')}` : ''} · Tồn kho: ${tonKho}`
-        : 'Sản phẩm chưa có biến thể để bán.';
+        : goiY;
       inputSoLuong.max = String(Math.max(1, tonKho));
       inputSoLuong.value = '1';
       nutThemGio.disabled = sanPham.trangThai !== 'dang_ban' || tonKho < 1 || !bienThe;
     }
-    selectBienThe?.addEventListener('change', capNhatBienThe);
-    capNhatBienThe();
+
+    function capNhatBienThe() {
+      const bienThe = bienThes.find((item) => item.id === Number(selectBienThe?.value)) || bienThes[0];
+      bienTheDangChon = bienThe || null;
+      hienThiBienThe(bienThe, 'Sản phẩm chưa có biến thể để bán.');
+    }
+
+    function chonSize(bienThe) {
+      bienTheDangChon = bienThe;
+      document.querySelectorAll('#danh-sach-size .o-size').forEach((nut) => {
+        nut.setAttribute('aria-pressed', String(Number(nut.dataset.bienTheId) === bienThe?.id));
+      });
+      hienThiBienThe(bienThe, 'Vui lòng chọn size.');
+    }
+
+    function chonMau(mau) {
+      mauDangChon = mau;
+      anhChinh.src = mau.hinhAnh || anhMacDinh;
+      anhChinh.alt = `${sanPham.ten} - ${mau.ten}`;
+      document.querySelector('#ten-mau-chon').textContent = mau.ten;
+      document.querySelectorAll('.danh-sach-mau .o-mau').forEach((nut) => {
+        nut.setAttribute('aria-pressed', String(Number(nut.dataset.mauId) === mau.id));
+      });
+      const url = new URL(location.href);
+      url.searchParams.set('mau', String(mau.id));
+      history.replaceState(null, '', url);
+
+      const cacBienThe = bienTheCuaMau(mau.id);
+      const coSize = cacBienThe.some((bienThe) => bienThe.kichThuoc);
+      const nhomSize = document.querySelector('#nhom-chon-size');
+      const vungSize = document.querySelector('#danh-sach-size');
+      nhomSize.hidden = !coSize;
+      vungSize.innerHTML = coSize ? cacBienThe.map((bienThe) => {
+        const het = Number(bienThe.soLuongTon) < 1;
+        return `<button type="button" class="o-size" data-bien-the-id="${Number(bienThe.id)}" aria-pressed="false"
+          ${het ? 'disabled title="Hết hàng"' : ''}>${thoatHtml(bienThe.kichThuoc || 'Mặc định')}</button>`;
+      }).join('') : '';
+      vungSize.querySelectorAll('.o-size').forEach((nut) => nut.addEventListener('click', () => {
+        chonSize(cacBienThe.find((bienThe) => bienThe.id === Number(nut.dataset.bienTheId)));
+      }));
+      const giuSize = bienTheDangChon && cacBienThe.find((bienThe) => bienThe.kichThuoc === bienTheDangChon.kichThuoc
+        && Number(bienThe.soLuongTon) > 0);
+      const conHangTheoMau = cacBienThe.filter((bienThe) => Number(bienThe.soLuongTon) > 0);
+      chonSize(giuSize || (conHangTheoMau.length === 1 || !coSize ? conHangTheoMau[0] || cacBienThe[0] : null));
+    }
+
+    if (coChonMau) {
+      // Tải trước ảnh các màu để đổi ảnh không bị nháy.
+      mauSacs.filter((mau) => mau.hinhAnh).forEach((mau) => { new Image().src = mau.hinhAnh; });
+      document.querySelectorAll('.danh-sach-mau .o-mau').forEach((nut) => nut.addEventListener('click', () => {
+        chonMau(mauSacs.find((mau) => mau.id === Number(nut.dataset.mauId)));
+      }));
+      const mauTuUrl = Number(new URLSearchParams(location.search).get('mau'));
+      chonMau(mauSacs.find((mau) => mau.id === mauTuUrl)
+        || mauSacs.find((mau) => conHang(bienTheCuaMau(mau.id)))
+        || mauSacs[0]);
+    } else {
+      selectBienThe?.addEventListener('change', capNhatBienThe);
+      capNhatBienThe();
+    }
     nutThemGio.addEventListener('click', async () => {
       try {
-        const bienTheId = selectBienThe ? Number(selectBienThe.value) : bienThes[0]?.id;
-        if (!bienTheId) throw new Error('Vui lòng chọn biến thể còn hàng.');
+        const bienTheId = bienTheDangChon?.id;
+        if (!bienTheId) throw new Error(coChonMau ? 'Vui lòng chọn size còn hàng.' : 'Vui lòng chọn biến thể còn hàng.');
         await themVaoGio(id, inputSoLuong.value, bienTheId);
       } catch (loi) {
         xuLyLoi(thongBao, loi);

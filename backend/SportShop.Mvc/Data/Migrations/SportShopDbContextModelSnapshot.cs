@@ -451,6 +451,58 @@ namespace SportShop.Mvc.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SportShop.Mvc.Models.ProductColor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<string>("HinhAnh")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("hinhAnh");
+
+                    b.Property<string>("MaHex")
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("maHex");
+
+                    b.Property<int>("SanPhamId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sanPhamId");
+
+                    b.Property<string>("Ten")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("ten")
+                        .UseCollation("NOCASE");
+
+                    b.Property<int>("ThuTu")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("thuTu");
+
+                    b.Property<string>("TrangThai")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("trangThai");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SanPhamId", "Ten")
+                        .IsUnique()
+                        .HasDatabaseName("ux_san_pham_mau_sanPhamId_ten");
+
+                    b.ToTable("san_pham_mau", t =>
+                        {
+                            t.HasCheckConstraint("ck_san_pham_mau_ten", "length(trim(ten)) > 0");
+
+                            t.HasCheckConstraint("ck_san_pham_mau_trangThai", "trangThai IN ('dang_ban', 'ngung_kinh_doanh')");
+                        });
+                });
+
             modelBuilder.Entity("SportShop.Mvc.Models.ProductVariant", b =>
                 {
                     b.Property<int>("Id")
@@ -462,6 +514,10 @@ namespace SportShop.Mvc.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT")
                         .HasColumnName("kichThuoc");
+
+                    b.Property<int?>("MauId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("mauId");
 
                     b.Property<string>("MauSac")
                         .HasMaxLength(50)
@@ -494,6 +550,8 @@ namespace SportShop.Mvc.Data.Migrations
                         .HasColumnName("trangThai");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MauId");
 
                     b.HasIndex("SanPhamId");
 
@@ -710,13 +768,31 @@ namespace SportShop.Mvc.Data.Migrations
                     b.Navigation("DanhMuc");
                 });
 
+            modelBuilder.Entity("SportShop.Mvc.Models.ProductColor", b =>
+                {
+                    b.HasOne("SportShop.Mvc.Models.Product", "SanPham")
+                        .WithMany("MauSacs")
+                        .HasForeignKey("SanPhamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SanPham");
+                });
+
             modelBuilder.Entity("SportShop.Mvc.Models.ProductVariant", b =>
                 {
+                    b.HasOne("SportShop.Mvc.Models.ProductColor", "Mau")
+                        .WithMany("BienThes")
+                        .HasForeignKey("MauId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("SportShop.Mvc.Models.Product", "SanPham")
                         .WithMany("BienThes")
                         .HasForeignKey("SanPhamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Mau");
 
                     b.Navigation("SanPham");
                 });
@@ -770,6 +846,13 @@ namespace SportShop.Mvc.Data.Migrations
                     b.Navigation("ChiTietDonHang");
 
                     b.Navigation("DanhGia");
+
+                    b.Navigation("MauSacs");
+                });
+
+            modelBuilder.Entity("SportShop.Mvc.Models.ProductColor", b =>
+                {
+                    b.Navigation("BienThes");
                 });
 
             modelBuilder.Entity("SportShop.Mvc.Models.ProductVariant", b =>

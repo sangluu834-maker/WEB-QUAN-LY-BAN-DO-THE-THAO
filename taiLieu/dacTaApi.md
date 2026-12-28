@@ -33,6 +33,31 @@ Giao dien web duoc phuc vu tai `http://localhost:5150`; endpoint kiem tra may ch
 
 Danh sach cong khai chi hien san pham `dang_ban`. Tham so `trangThai=tat_ca` dung trong giao dien quan tri.
 
+## Mau san pham va anh theo mau (`/san-pham`) — chi quan_tri
+Moi san pham co nhieu mau (bang `san_pham_mau`), moi mau co 1 anh rieng. Moi bien the (cap size-mau) co ton kho rieng
+va tro toi mau qua `mauId`. Mau chua co anh -> giao dien dung `hinhAnh` cua san pham (san pham cu khong doi).
+`GET /san-pham/:id` tra them `mauSacs: [{id, ten, maHex, hinhAnh, thuTu, trangThai}]`, moi bien the co them `mauId`.
+
+| Method | Duong dan                          | Mo ta |
+|--------|-------------------------------------|-------|
+| GET    | /quan-tri/mau?chuaCoAnh=true&sanPhamId=&soLuong= | Danh sach mau (kem ten, mo ta san pham) cho cong cu tao anh tu dong |
+| POST   | /:sanPhamId/mau                     | Tao mau `{ten, maHex?, thuTu?}` (maHex dang `#RRGGBB`) |
+| PUT    | /mau/:mauId                         | Sua mau; doi ten se cap nhat ca `mauSac` cua cac bien the |
+| DELETE | /mau/:mauId                         | Ngung dung mau (bi chan neu con bien the dang ban) |
+| POST   | /mau/:mauId/hinh-anh                | Tai anh cho mau: `multipart/form-data`, truong `tep`, JPG/PNG/WEBP, toi da 10 MB |
+| PUT    | /mau/:mauId/hinh-anh                | Gan anh co san `{hinhAnh: "/hinh-anh-san-pham/ten-tep"}`, hoac `null` de bo anh |
+| POST   | /:sanPhamId/hinh-anh                | Tai anh chinh cua san pham (chi doi `hinhAnh`, khong ghi de truong khac) |
+
+`POST /:sanPhamId/bien-the` va `PUT /bien-the/:id` nhan them `mauId`; neu chi gui chu `mauSac` thi tu tim mau trung ten
+(khong phan biet hoa thuong) hoac tao mau moi. Trung cap size-mau dang ban -> 409.
+Anh luu vao `frontend/hinh-anh-san-pham/` (doi bang bien moi truong `THU_MUC_ANH_SAN_PHAM`).
+
+Vi du cong cu tu dong:
+```bash
+curl -H "Authorization: Bearer $TOKEN" "$WEB/api/san-pham/quan-tri/mau?chuaCoAnh=true&soLuong=10"
+curl -H "Authorization: Bearer $TOKEN" -F "tep=@anh_tai_ve/do.png" "$WEB/api/san-pham/mau/12/hinh-anh"
+```
+
 ## Gio hang (`/gio-hang`) — tat ca deu can dang nhap
 | Method | Duong dan       | Mo ta                     |
 |--------|------------------|-----------------------------|

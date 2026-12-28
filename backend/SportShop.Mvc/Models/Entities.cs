@@ -89,8 +89,37 @@ public sealed class Product
 
     public Category? DanhMuc { get; set; }
     public List<ProductVariant> BienThes { get; set; } = [];
+    public List<ProductColor> MauSacs { get; set; } = [];
     public List<OrderItem> ChiTietDonHang { get; set; } = [];
     public List<Review> DanhGia { get; set; } = [];
+}
+
+[Table("san_pham_mau")]
+public sealed class ProductColor
+{
+    [Key, Column("id")]
+    public int Id { get; set; }
+
+    [Column("sanPhamId")]
+    public int SanPhamId { get; set; }
+
+    [Required, MaxLength(50), Column("ten")]
+    public string Ten { get; set; } = "";
+
+    [MaxLength(7), Column("maHex")]
+    public string? MaHex { get; set; }
+
+    [MaxLength(500), Column("hinhAnh")]
+    public string? HinhAnh { get; set; }
+
+    [Column("thuTu")]
+    public int ThuTu { get; set; }
+
+    [Required, MaxLength(30), Column("trangThai")]
+    public string TrangThai { get; set; } = "dang_ban";
+
+    public Product SanPham { get; set; } = null!;
+    public List<ProductVariant> BienThes { get; set; } = [];
 }
 
 [Table("san_pham_bien_the")]
@@ -111,6 +140,9 @@ public sealed class ProductVariant
     [MaxLength(50), Column("mauSac")]
     public string? MauSac { get; set; }
 
+    [Column("mauId")]
+    public int? MauId { get; set; }
+
     [Column("soLuongTon")]
     public int SoLuongTon { get; set; }
 
@@ -121,6 +153,7 @@ public sealed class ProductVariant
     public string TrangThai { get; set; } = "dang_ban";
 
     public Product SanPham { get; set; } = null!;
+    public ProductColor? Mau { get; set; }
     public List<CartItem> GioHang { get; set; } = [];
     public List<OrderItem> ChiTietDonHang { get; set; } = [];
     public List<InventoryMovement> LichSuTonKho { get; set; } = [];

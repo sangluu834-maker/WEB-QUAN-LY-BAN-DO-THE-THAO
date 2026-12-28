@@ -11,7 +11,8 @@ using SportShop.Mvc.Services;
 namespace SportShop.Mvc.Controllers;
 
 [Route("api/san-pham")]
-public sealed class SanPhamController(SportShopDbContext db, InventoryService inventory) : ApiControllerBase
+public sealed class SanPhamController(
+    SportShopDbContext db, InventoryService inventory, ProductColorService colors) : ApiControllerBase
 {
     [HttpGet("tuy-chon-bo-loc")]
     [AllowAnonymous]
@@ -75,7 +76,7 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         if (sapXep is not null && sapXep is not ("moi_nhat" or "gia_tang_dan" or "gia_giam_dan" or "ten_a_z"))
             return Failure(StatusCodes.Status400BadRequest, "Kiểu sắp xếp không hợp lệ");
 
-        var query = db.SanPham.AsNoTracking().Include(x => x.DanhMuc).Include(x => x.BienThes).AsQueryable();
+        var query = db.SanPham.AsNoTracking().Include(x => x.DanhMuc).Include(x => x.BienThes).Include(x => x.MauSacs).AsQueryable();
         if (!string.IsNullOrWhiteSpace(tuKhoa))
             query = query.Where(x => EF.Functions.Like(x.Ten, $"%{tuKhoa.Trim()}%"));
         if (danhMucId.HasValue)
@@ -136,7 +137,7 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
     {
         if (trang < 1 || soLuongMoiTrang is < 1 or > 100)
             return Failure(StatusCodes.Status400BadRequest, "Thông tin phân trang không hợp lệ");
-        var query = db.SanPham.AsNoTracking().Include(x => x.DanhMuc).Include(x => x.BienThes).AsQueryable();
+        var query = db.SanPham.AsNoTracking().Include(x => x.DanhMuc).Include(x => x.BienThes).Include(x => x.MauSacs).AsQueryable();
         if (!string.IsNullOrWhiteSpace(tuKhoa))
             query = query.Where(x => EF.Functions.Like(x.Ten, $"%{tuKhoa.Trim()}%"));
         if (danhMucId.HasValue)
@@ -159,7 +160,7 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
     [AllowAnonymous]
     public async Task<IActionResult> GetById(int id)
     {
-        var product = await db.SanPham.AsNoTracking().Include(x => x.DanhMuc).Include(x => x.BienThes)
+        var product = await db.SanPham.AsNoTracking().Include(x => x.DanhMuc).Include(x => x.BienThes).Include(x => x.MauSacs)
             .SingleOrDefaultAsync(x => x.Id == id && x.TrangThai == "dang_ban");
         return product is null
             ? Failure(StatusCodes.Status404NotFound, "Không tìm thấy sản phẩm")
@@ -175,6 +176,9 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         var inputs = request.BienThes is { Count: > 0 }
             ? request.BienThes
             : [new ProductVariantInput(null, null, null, request.SoLuongTon ?? 0, 5)];
+        var comboError = ValidateCombos(inputs);
+        if (comboError is not null)
+            return Failure(StatusCodes.Status400BadRequest, comboError);
         var skuError = await ValidateSkusAsync(inputs);
         if (skuError is not null)
             return Failure(StatusCodes.Status409Conflict, skuError);
@@ -203,18 +207,30 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         for (var index = 0; index < inputs.Count; index++)
         {
             var input = inputs[index];
-            variants.Add(new ProductVariant
+            if (input.MauId.HasValue)
+            {
+                await transaction.RollbackAsync();
+                return Failure(StatusCodes.Status400BadRequest, "Sản phẩm mới chưa có màu; hãy gửi tên màu (mauSac).");
+            }
+            var (color, colorError) = await colors.ResolveAsync(product.Id, null, input.MauSac);
+            if (colorError is not null)
+            {
+                await transaction.RollbackAsync();
+                return Failure(StatusCodes.Status400BadRequest, colorError);
+            }
+            var newVariant = new ProductVariant
             {
                 SanPhamId = product.Id,
                 Sku = string.IsNullOrWhiteSpace(input.Sku)
                     ? await GenerateSkuAsync(product.Id, index, inputs.Count, reservedSkus)
                     : input.Sku.Trim(),
                 KichThuoc = CleanOptional(input.KichThuoc),
-                MauSac = CleanOptional(input.MauSac),
                 SoLuongTon = input.SoLuongTon,
                 NguongCanhBao = input.NguongCanhBao,
                 TrangThai = "dang_ban",
-            });
+            };
+            ProductColorService.Apply(newVariant, color);
+            variants.Add(newVariant);
         }
         db.BienTheSanPham.AddRange(variants);
         await db.SaveChangesAsync();
@@ -223,6 +239,7 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         await inventory.SyncProductStockAsync(product.Id);
         await db.Entry(product).Reference(x => x.DanhMuc).LoadAsync();
         await db.Entry(product).Collection(x => x.BienThes).LoadAsync();
+        await db.Entry(product).Collection(x => x.MauSacs).LoadAsync();
         await transaction.CommitAsync();
         return Success(ProductView(product, true), "Tạo sản phẩm thành công");
     }
@@ -231,7 +248,7 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
     [Authorize(Roles = "quan_tri")]
     public async Task<IActionResult> Update(int id, ProductRequest request)
     {
-        var product = await db.SanPham.Include(x => x.DanhMuc).Include(x => x.BienThes)
+        var product = await db.SanPham.Include(x => x.DanhMuc).Include(x => x.BienThes).Include(x => x.MauSacs)
             .SingleOrDefaultAsync(x => x.Id == id);
         if (product is null)
             return Failure(StatusCodes.Status404NotFound, "Không tìm thấy sản phẩm");
@@ -273,6 +290,7 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         await transaction.CommitAsync();
         await db.Entry(product).Reference(x => x.DanhMuc).LoadAsync();
         await db.Entry(product).Collection(x => x.BienThes).LoadAsync();
+        await db.Entry(product).Collection(x => x.MauSacs).LoadAsync();
         return Success(ProductView(product, true), "Cập nhật sản phẩm thành công");
     }
 
@@ -299,18 +317,24 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
             return Failure(StatusCodes.Status409Conflict, "SKU đã được sử dụng");
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var (color, colorError) = await colors.ResolveAsync(productId, request.MauId, request.MauSac);
+        if (colorError is not null)
+            return Failure(StatusCodes.Status400BadRequest, colorError);
+        var size = CleanOptional(request.KichThuoc);
+        if (await HasActiveComboAsync(productId, size, color?.Id, null))
+            return Failure(StatusCodes.Status409Conflict, "Sản phẩm đã có biến thể cùng size và màu này.");
         var variant = new ProductVariant
         {
             SanPhamId = productId,
             Sku = string.IsNullOrWhiteSpace(request.Sku)
                 ? await GenerateSkuAsync(productId, await db.BienTheSanPham.CountAsync(x => x.SanPhamId == productId), 2)
                 : request.Sku.Trim(),
-            KichThuoc = CleanOptional(request.KichThuoc),
-            MauSac = CleanOptional(request.MauSac),
+            KichThuoc = size,
             SoLuongTon = request.SoLuongTon,
             NguongCanhBao = request.NguongCanhBao,
             TrangThai = "dang_ban",
         };
+        ProductColorService.Apply(variant, color);
         db.BienTheSanPham.Add(variant);
         await db.SaveChangesAsync();
         await inventory.RecordInitialStockAsync(variant, CurrentUserId, "Tồn đầu kỳ khi tạo biến thể.");
@@ -329,9 +353,15 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         var sku = request.Sku.Trim();
         if (await db.BienTheSanPham.AnyAsync(x => x.Id != id && x.Sku == sku))
             return Failure(StatusCodes.Status409Conflict, "SKU đã được sử dụng");
+        var (color, colorError) = await colors.ResolveAsync(variant.SanPhamId, request.MauId, request.MauSac);
+        if (colorError is not null)
+            return Failure(StatusCodes.Status400BadRequest, colorError);
+        var size = CleanOptional(request.KichThuoc);
+        if (variant.TrangThai == "dang_ban" && await HasActiveComboAsync(variant.SanPhamId, size, color?.Id, variant.Id))
+            return Failure(StatusCodes.Status409Conflict, "Sản phẩm đã có biến thể cùng size và màu này.");
         variant.Sku = sku;
-        variant.KichThuoc = CleanOptional(request.KichThuoc);
-        variant.MauSac = CleanOptional(request.MauSac);
+        variant.KichThuoc = size;
+        ProductColorService.Apply(variant, color);
         variant.NguongCanhBao = request.NguongCanhBao;
         await db.SaveChangesAsync();
         return Success(VariantView(variant), "Cập nhật biến thể thành công");
@@ -360,6 +390,21 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         await inventory.SyncProductStockAsync(variant.SanPhamId);
         await transaction.CommitAsync();
         return Success(VariantView(variant), "Đã ngừng kinh doanh biến thể");
+    }
+
+    private Task<bool> HasActiveComboAsync(int productId, string? size, int? colorId, int? exceptVariantId) =>
+        db.BienTheSanPham.AnyAsync(other => other.SanPhamId == productId
+            && other.TrangThai == "dang_ban"
+            && (exceptVariantId == null || other.Id != exceptVariantId)
+            && other.KichThuoc == size
+            && other.MauId == colorId);
+
+    private static string? ValidateCombos(IReadOnlyCollection<ProductVariantInput> variants)
+    {
+        var keys = variants.Select(input => (
+            (CleanOptional(input.KichThuoc) ?? "").ToUpperInvariant(),
+            (CleanOptional(input.MauSac) ?? "").ToUpperInvariant())).ToArray();
+        return keys.Distinct().Count() != keys.Length ? "Danh sách biến thể có cặp size-màu bị trùng." : null;
     }
 
     private async Task<string?> ValidateSkusAsync(IReadOnlyCollection<ProductVariantInput> variants)
@@ -409,6 +454,11 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
             product.HinhAnh,
             product.TrangThai,
             product.NgayTao,
+            mauSacs = product.MauSacs
+                .Where(color => includeInactiveVariants || color.TrangThai == "dang_ban")
+                .OrderBy(color => color.ThuTu).ThenBy(color => color.Id)
+                .Select(ProductColorService.View)
+                .ToArray(),
             bienThes = variants,
         };
     }
@@ -419,6 +469,7 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         variant.Sku,
         variant.KichThuoc,
         variant.MauSac,
+        variant.MauId,
         variant.SoLuongTon,
         variant.NguongCanhBao,
         variant.TrangThai,
@@ -446,11 +497,13 @@ public sealed class SanPhamController(SportShopDbContext db, InventoryService in
         [param: StringLength(32)] string? KichThuoc,
         [param: StringLength(50)] string? MauSac,
         [param: Range(0, int.MaxValue)] int SoLuongTon = 0,
-        [param: Range(0, int.MaxValue)] int NguongCanhBao = 5);
+        [param: Range(0, int.MaxValue)] int NguongCanhBao = 5,
+        [param: Range(1, int.MaxValue)] int? MauId = null);
 
     public sealed record UpdateProductVariantRequest(
         [param: Required, StringLength(64, MinimumLength = 1)] string Sku,
         [param: StringLength(32)] string? KichThuoc,
         [param: StringLength(50)] string? MauSac,
-        [param: Range(0, int.MaxValue)] int NguongCanhBao = 5);
+        [param: Range(0, int.MaxValue)] int NguongCanhBao = 5,
+        [param: Range(1, int.MaxValue)] int? MauId = null);
 }

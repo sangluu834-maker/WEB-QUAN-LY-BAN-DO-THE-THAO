@@ -172,6 +172,26 @@ td img { width: 64px; height: 54px; object-fit: cover; border-radius: 7px; }
 .trong-rong { padding: 24px; border: 1px dashed #b9c9bf; border-radius: 10px; color: var(--mau-mo); text-align: center; }
 .chi-tiet-san-pham { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr); gap: 36px; }
 .chi-tiet-san-pham > img { width: 100%; max-height: 520px; border-radius: 16px; object-fit: cover; background: #e9efea; }
+.chi-tiet-san-pham > img { transition: opacity .2s ease; }
+.chon-phan-loai { margin: 14px 0; }
+.chon-phan-loai[hidden] { display: none; }
+.tieu-de-phan-loai { margin: 0 0 8px; font-weight: 700; }
+.danh-sach-mau, .danh-sach-size { display: flex; flex-wrap: wrap; gap: 10px; }
+.o-mau {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 52px; height: 52px; padding: 3px; border: 2px solid var(--mau-vien);
+  border-radius: 12px; background: #fff; color: var(--mau-chu); cursor: pointer; font-size: .85rem;
+}
+.o-mau img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+.o-mau .cham-mau { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
+.o-mau[aria-pressed="true"], .o-size[aria-pressed="true"] { border-color: var(--mau-chinh); box-shadow: 0 0 0 2px var(--mau-chinh); }
+.o-mau.het-hang { opacity: .45; }
+.o-size {
+  min-width: 48px; min-height: 40px; padding: 6px 12px; border: 2px solid var(--mau-vien);
+  border-radius: 10px; background: #fff; color: var(--mau-chu); cursor: pointer; font-weight: 700;
+}
+.o-size:disabled { cursor: not-allowed; opacity: .4; text-decoration: line-through; }
+.o-mau:focus-visible, .o-size:focus-visible { outline: 3px solid var(--mau-phu); outline-offset: 2px; }
 .gia-lon { color: var(--mau-chinh-dam); font-size: 1.7rem; font-weight: 800; }
 .the-trang-thai { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #edf3ef; font-size: .88rem; }
 .danh-sach-lien-ket { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -195,3 +215,8 @@ td img { width: 64px; height: 54px; object-fit: cover; border-radius: 7px; }
   .the-san-pham img { height: 250px; }
   .khung-noi-dung, .form-khung { padding: 18px; }
 }
+
+.khu-vuc-mau { margin: 10px 0 16px; }
+.khu-vuc-mau h4 { margin: 8px 0; }
+.cham-mau-nho { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: middle; border: 1px solid rgba(0, 0, 0, .2); }
+.khu-vuc-mau .anh-nho { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #e9efea; }

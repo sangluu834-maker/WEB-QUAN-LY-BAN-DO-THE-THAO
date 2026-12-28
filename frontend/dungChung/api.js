@@ -2,9 +2,10 @@ import { DIA_CHI_API_GOC, KHOA_LUU_TRU } from './hangSo.js';
 
 async function goiApi(duongDan, tuyChon = {}) {
   const token = localStorage.getItem(KHOA_LUU_TRU.TOKEN);
+  const laTep = tuyChon.body instanceof FormData;
   const headers = {
     Accept: 'application/json',
-    ...(tuyChon.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(tuyChon.body && !laTep ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(tuyChon.headers || {}),
   };
@@ -13,7 +14,7 @@ async function goiApi(duongDan, tuyChon = {}) {
     phanHoi = await fetch(`${DIA_CHI_API_GOC}${duongDan}`, {
       ...tuyChon,
       headers,
-      body: tuyChon.body ? JSON.stringify(tuyChon.body) : undefined,
+      body: laTep ? tuyChon.body : tuyChon.body ? JSON.stringify(tuyChon.body) : undefined,
     });
   } catch {
     throw new Error('Không thể kết nối tới máy chủ. Vui lòng thử lại.');
@@ -39,4 +40,6 @@ export const api = {
   post: (duongDan, body) => goiApi(duongDan, { method: 'POST', body }),
   put: (duongDan, body) => goiApi(duongDan, { method: 'PUT', body }),
   del: (duongDan) => goiApi(duongDan, { method: 'DELETE' }),
+  // Gửi multipart/form-data (ví dụ tải ảnh lên): body là FormData.
+  taiTep: (duongDan, formData) => goiApi(duongDan, { method: 'POST', body: formData }),
 };

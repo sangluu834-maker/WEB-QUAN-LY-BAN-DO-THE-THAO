@@ -24,7 +24,9 @@ public sealed class LegacyDatabaseMigrationTests
             Assert.Equal("legacy@example.com", await db.TaiKhoan.Select(account => account.Email).SingleAsync());
             Assert.Equal("Legacy category", await db.DanhMuc.Select(category => category.Ten).SingleAsync());
             Assert.Equal("Legacy product", await db.SanPham.Select(product => product.Ten).SingleAsync());
-            Assert.Equal(3, (await db.Database.GetAppliedMigrationsAsync()).Count());
+            Assert.Equal(5, (await db.Database.GetAppliedMigrationsAsync()).Count());
+            Assert.Null(await db.BienTheSanPham.Select(variant => variant.MauId).SingleAsync());
+            Assert.Equal(0, await db.MauSanPham.CountAsync());
             Assert.Equal(5, await db.BienTheSanPham.Select(variant => variant.SoLuongTon).SingleAsync());
             Assert.Equal("SP00001-STD", await db.BienTheSanPham.Select(variant => variant.Sku).SingleAsync());
             Assert.Equal("ton_dau", await db.LichSuTonKho.Select(movement => movement.Loai).SingleAsync());
