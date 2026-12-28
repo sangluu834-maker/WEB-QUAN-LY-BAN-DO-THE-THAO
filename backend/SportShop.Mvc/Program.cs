@@ -149,6 +149,19 @@ else
     }));
 }
 
+// Ảnh tải lên có thể nằm ngoài thư mục frontend (ví dụ ổ đĩa bền trên Render) qua THU_MUC_ANH_SAN_PHAM.
+// Phục vụ thư mục đó ở cùng đường dẫn /hinh-anh-san-pham; ảnh không có ở đó sẽ rơi xuống thư mục frontend.
+var uploadedImageFolder = app.Configuration["THU_MUC_ANH_SAN_PHAM"];
+if (!string.IsNullOrWhiteSpace(uploadedImageFolder))
+{
+    var fullUploadedImageFolder = Path.GetFullPath(uploadedImageFolder);
+    Directory.CreateDirectory(fullUploadedImageFolder);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(fullUploadedImageFolder),
+        RequestPath = "/hinh-anh-san-pham",
+    });
+}
 app.UseStaticFiles();
 app.UseRouting();
 app.UseCors();

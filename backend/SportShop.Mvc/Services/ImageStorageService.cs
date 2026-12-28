@@ -44,7 +44,7 @@ public sealed class ImageStorageService(IWebHostEnvironment environment, IConfig
         return (UrlPrefix + fileName, null);
     }
 
-    /// <summary>Chỉ chấp nhận đường dẫn tới tệp đã có trong thư mục ảnh, tránh trỏ ra ngoài.</summary>
+    /// <summary>Chỉ chấp nhận tệp đã có trong thư mục ảnh tải lên hoặc frontend/hinh-anh-san-pham, tránh trỏ ra ngoài.</summary>
     public bool IsExistingImageUrl(string url)
     {
         if (!url.StartsWith(UrlPrefix, StringComparison.Ordinal))
@@ -52,7 +52,8 @@ public sealed class ImageStorageService(IWebHostEnvironment environment, IConfig
         var fileName = url[UrlPrefix.Length..];
         if (fileName.Length == 0 || fileName != Path.GetFileName(fileName) || fileName.Contains(".."))
             return false;
-        return File.Exists(Path.Combine(Folder, fileName));
+        return File.Exists(Path.Combine(Folder, fileName))
+            || File.Exists(Path.Combine(environment.WebRootPath, "hinh-anh-san-pham", fileName));
     }
 
     private static string? DetectExtension(ReadOnlySpan<byte> header)
