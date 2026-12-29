@@ -235,6 +235,16 @@ public sealed class OrderItem
     [Column("donGia")]
     public decimal DonGia { get; set; }
 
+    // Lưu lại size, màu và ảnh lúc đặt hàng, để đơn cũ không đổi khi sau này sửa màu/biến thể.
+    [Column("kichThuoc"), MaxLength(32)]
+    public string? KichThuoc { get; set; }
+
+    [Column("mauSac"), MaxLength(50)]
+    public string? MauSac { get; set; }
+
+    [Column("hinhAnh"), MaxLength(500)]
+    public string? HinhAnh { get; set; }
+
     public Order DonHang { get; set; } = null!;
     public Product SanPham { get; set; } = null!;
     public ProductVariant? BienThe { get; set; }

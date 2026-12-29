@@ -66,6 +66,9 @@ curl -H "Authorization: Bearer $TOKEN" -F "tep=@anh_tai_ve/do.png" "$WEB/api/san
 | PUT    | /:chiTietId      | Cap nhat so luong            |
 | DELETE | /:chiTietId      | Xoa 1 dong trong gio hang    |
 
+Moi dong trong gio tra ve `hinhAnh` (anh cua mau neu co), `mauSac`, `maHex`, `kichThuoc` va `tonKho` cua dung cap size-mau.
+Them/cap nhat vuot ton tra 409 voi thong bao dang "Phan loai L / Den chi con 3 san pham.".
+
 ## Don hang (`/don-hang`) — tat ca deu can dang nhap
 | Method | Duong dan          | Mo ta                             | Quyen |
 |--------|---------------------|-------------------------------------|-------|
@@ -74,6 +77,9 @@ curl -H "Authorization: Bearer $TOKEN" -F "tep=@anh_tai_ve/do.png" "$WEB/api/san
 | GET    | /:id                | Chi tiet 1 don hang                 | Khach hang |
 | GET    | /                   | Danh sach tat ca don hang           | Quan tri |
 | PUT    | /:id/trang-thai     | Cap nhat trang thai don hang        | Quan tri |
+
+Moi dong don luu `kichThuoc`, `mauSac`, `hinhAnh` tai luc dat hang (cot moi trong `don_hang_chi_tiet`), nen doi ten mau sau nay khong lam doi don cu.
+Don dat truoc khi co cac cot nay duoc migration `OrderItemVariantSnapshot` chep tu bien the hien tai.
 
 ## Thanh toan (`/thanh-toan`) — can dang nhap
 | Method | Duong dan           | Mo ta                          |

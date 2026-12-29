@@ -1,6 +1,7 @@
 import { api } from '../../dungChung/api.js';
 import { dinhDangTienTe } from '../../dungChung/dinhDang.js';
 import { hienThiThongBao, taoTheTrong, thoatHtml, xuLyLoi, yeuCauDangNhap } from '../../dungChung/giaoDien.js';
+import { anhSanPham, nhanPhanLoai } from '../../dungChung/phanLoai.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const form = document.querySelector('#form-thanh-toan');
@@ -23,7 +24,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tongTienGoc = Number(gioHang.tongTien);
     if (taiKhoan.soDienThoai) form.elements.soDienThoaiNhan.value = taiKhoan.soDienThoai;
     vungTomTat.innerHTML = `
-      <ul>${gioHang.danhSach.map((muc) => `<li>${thoatHtml(muc.ten)} × ${Number(muc.soLuong)} — ${dinhDangTienTe(Number(muc.gia) * Number(muc.soLuong))}</li>`).join('')}</ul>
+      <ul class="danh-sach-dong-don">${gioHang.danhSach.map((muc) => `<li class="dong-don">
+        <img src="${anhSanPham(muc.hinhAnh)}" alt="">
+        <div><strong>${thoatHtml(muc.ten)}</strong><div class="phan-loai-gio">${nhanPhanLoai(muc)}</div>
+          <small>× ${Number(muc.soLuong)} — ${dinhDangTienTe(Number(muc.gia) * Number(muc.soLuong))}</small></div>
+      </li>`).join('')}</ul>
       <p>Tổng thanh toán: <strong id="tong-tien-don-hang" class="gia-lon">${dinhDangTienTe(gioHang.tongTien)}</strong></p>`;
 
     nutApDungKhuyenMai.addEventListener('click', async () => {

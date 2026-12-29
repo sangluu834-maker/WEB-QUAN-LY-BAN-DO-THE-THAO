@@ -18,7 +18,7 @@ public sealed class DonHangController(SportShopDbContext db, InventoryService in
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var cart = await db.GioHang.Where(x => x.TaiKhoanId == CurrentUserId)
-            .Include(x => x.SanPham).Include(x => x.BienThe).ToListAsync();
+            .Include(x => x.SanPham).Include(x => x.BienThe).ThenInclude(x => x!.Mau).ToListAsync();
         if (cart.Count == 0)
             return Failure(StatusCodes.Status400BadRequest, "Giỏ hàng đang trống, không thể đặt hàng");
         if (cart.Any(x => x.SanPham.TrangThai != "dang_ban"))
@@ -54,6 +54,9 @@ public sealed class DonHangController(SportShopDbContext db, InventoryService in
                 BienTheId = x.BienTheId,
                 SoLuong = x.SoLuong,
                 DonGia = x.SanPham.Gia,
+                KichThuoc = x.BienThe?.KichThuoc,
+                MauSac = x.BienThe?.MauSac,
+                HinhAnh = string.IsNullOrEmpty(x.BienThe?.Mau?.HinhAnh) ? null : x.BienThe!.Mau!.HinhAnh,
             }).ToList(),
         };
         db.DonHang.Add(order);
@@ -187,10 +190,13 @@ public sealed class DonHangController(SportShopDbContext db, InventoryService in
         {
             x.Id, x.DonHangId, x.SanPhamId, x.SoLuong, x.DonGia,
             ten = x.SanPham.Ten,
-            hinhAnh = string.IsNullOrEmpty(x.BienThe?.Mau?.HinhAnh) ? x.SanPham.HinhAnh : x.BienThe!.Mau!.HinhAnh,
+            // Ưu tiên size/màu/ảnh đã lưu lúc đặt hàng; đơn rất cũ chưa lưu thì lấy theo biến thể hiện tại.
+            hinhAnh = !string.IsNullOrEmpty(x.HinhAnh) ? x.HinhAnh
+                : string.IsNullOrEmpty(x.BienThe?.Mau?.HinhAnh) ? x.SanPham.HinhAnh : x.BienThe!.Mau!.HinhAnh,
             sku = x.BienThe == null ? null : x.BienThe.Sku,
-            kichThuoc = x.BienThe == null ? null : x.BienThe.KichThuoc,
-            mauSac = x.BienThe == null ? null : x.BienThe.MauSac,
+            kichThuoc = x.KichThuoc ?? x.BienThe?.KichThuoc,
+            mauSac = x.MauSac ?? x.BienThe?.MauSac,
+            maHex = x.BienThe?.Mau?.MaHex,
         }),
     };
 

@@ -24,7 +24,7 @@ public sealed class LegacyDatabaseMigrationTests
             Assert.Equal("legacy@example.com", await db.TaiKhoan.Select(account => account.Email).SingleAsync());
             Assert.Equal("Legacy category", await db.DanhMuc.Select(category => category.Ten).SingleAsync());
             Assert.Equal("Legacy product", await db.SanPham.Select(product => product.Ten).SingleAsync());
-            Assert.Equal(5, (await db.Database.GetAppliedMigrationsAsync()).Count());
+            Assert.Equal(6, (await db.Database.GetAppliedMigrationsAsync()).Count());
             Assert.Null(await db.BienTheSanPham.Select(variant => variant.MauId).SingleAsync());
             Assert.Equal(0, await db.MauSanPham.CountAsync());
             Assert.Equal(5, await db.BienTheSanPham.Select(variant => variant.SoLuongTon).SingleAsync());
@@ -33,6 +33,8 @@ public sealed class LegacyDatabaseMigrationTests
             var variantId = await db.BienTheSanPham.Select(variant => variant.Id).SingleAsync();
             Assert.Equal(variantId, await db.GioHang.Select(item => item.BienTheId).SingleAsync());
             Assert.Equal(variantId, await db.ChiTietDonHang.Select(item => item.BienTheId).SingleAsync());
+            // Dòng đơn cũ không có size/màu: cột mới để trống, không lỗi.
+            Assert.Null(await db.ChiTietDonHang.Select(item => item.MauSac).SingleAsync());
 
             await Assert.ThrowsAsync<SqliteException>(() => db.Database.ExecuteSqlRawAsync(
                 """INSERT INTO "tai_khoan" ("hoTen", "email", "matKhauMaHoa", "vaiTro") VALUES ('Invalid', 'invalid@example.com', 'hash', 'invalid')"""));

@@ -308,6 +308,21 @@ namespace SportShop.Mvc.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("donHangId");
 
+                    b.Property<string>("HinhAnh")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("hinhAnh");
+
+                    b.Property<string>("KichThuoc")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("kichThuoc");
+
+                    b.Property<string>("MauSac")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("mauSac");
+
                     b.Property<int>("SanPhamId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sanPhamId");

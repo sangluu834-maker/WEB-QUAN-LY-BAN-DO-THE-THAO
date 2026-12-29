@@ -118,6 +118,22 @@ public sealed class ProductColorTests : IClassFixture<SportShopFactory>
         Assert.Equal("/hinh-anh-san-pham/cu.png",
             cart.Single(item => item.GetProperty("bienTheId").GetInt32() == blueVariantId).GetProperty("hinhAnh").GetString());
 
+        // Giỏ hàng trả tồn kho của đúng cặp size-màu; tăng quá tồn bị chặn kèm số còn lại.
+        var redLine = cart.Single(item => item.GetProperty("bienTheId").GetInt32() == redVariantId);
+        Assert.Equal(3, redLine.GetProperty("tonKho").GetInt32());
+        var tooMany = await client.PutAsJsonAsync($"/api/gio-hang/{redLine.GetProperty("chiTietId").GetInt32()}", new { soLuong = 4 });
+        Assert.Equal(HttpStatusCode.Conflict, tooMany.StatusCode);
+        Assert.Contains("M / Đỏ chỉ còn 3", await tooMany.Content.ReadAsStringAsync());
+
+        // Đơn hàng lưu size/màu/ảnh lúc đặt.
+        var order = await ReadData(await client.PostAsJsonAsync("/api/don-hang",
+            new { diaChiNhan = "12 Đường Thử", soDienThoaiNhan = "0901234567" }));
+        var orderId = order.GetProperty("id").GetInt32();
+        var redOrderLine = order.GetProperty("chiTiet").EnumerateArray()
+            .Single(line => line.GetProperty("mauSac").GetString() == "Đỏ");
+        Assert.Equal("M", redOrderLine.GetProperty("kichThuoc").GetString());
+        Assert.Equal(url, redOrderLine.GetProperty("hinhAnh").GetString());
+
         // Không ngừng được màu còn biến thể đang bán; đổi tên màu cập nhật cả chữ mauSac của biến thể.
         Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync($"/api/san-pham/mau/{redId}")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/san-pham/mau/{redId}",
@@ -129,6 +145,10 @@ public sealed class ProductColorTests : IClassFixture<SportShopFactory>
                 variant => Assert.Equal("Đỏ đô", variant.MauSac));
             Assert.Equal("#8B0000", (await db.MauSanPham.SingleAsync(color => color.Id == redId)).MaHex);
         }
+        // Đơn cũ vẫn ghi màu lúc đặt, không đổi theo tên màu mới.
+        var savedOrder = await ReadData(await client.GetAsync($"/api/don-hang/{orderId}"));
+        Assert.Contains(savedOrder.GetProperty("chiTiet").EnumerateArray(), line => line.GetProperty("mauSac").GetString() == "Đỏ");
+        Assert.DoesNotContain(savedOrder.GetProperty("chiTiet").EnumerateArray(), line => line.GetProperty("mauSac").GetString() == "Đỏ đô");
     }
 
     [Fact]

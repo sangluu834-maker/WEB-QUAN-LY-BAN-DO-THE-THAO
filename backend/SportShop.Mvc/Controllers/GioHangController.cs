@@ -48,7 +48,7 @@ public sealed class GioHangController(SportShopDbContext db) : ApiControllerBase
         var item = await db.GioHang.SingleOrDefaultAsync(x =>
             x.TaiKhoanId == CurrentUserId && x.BienTheId == variantId);
         if (variant.SoLuongTon < (item?.SoLuong ?? 0) + request.SoLuong)
-            return Failure(StatusCodes.Status409Conflict, "Số lượng đặt vượt quá tồn kho hiện có");
+            return Failure(StatusCodes.Status409Conflict, CartStockMessage(variant));
         if (item is null)
         {
             db.GioHang.Add(new CartItem
@@ -80,7 +80,7 @@ public sealed class GioHangController(SportShopDbContext db) : ApiControllerBase
             || item.BienThe.TrangThai != "dang_ban")
             return Failure(StatusCodes.Status409Conflict, "Sản phẩm hoặc biến thể đã ngừng kinh doanh");
         if (request.SoLuong > item.BienThe.SoLuongTon)
-            return Failure(StatusCodes.Status409Conflict, "Số lượng sản phẩm vượt quá tồn kho hiện có");
+            return Failure(StatusCodes.Status409Conflict, CartStockMessage(item.BienThe));
 
         item.SoLuong = request.SoLuong;
         await db.SaveChangesAsync();
@@ -97,6 +97,15 @@ public sealed class GioHangController(SportShopDbContext db) : ApiControllerBase
         db.GioHang.Remove(item);
         await db.SaveChangesAsync();
         return await Get();
+    }
+
+    // Báo rõ cặp size-màu nào còn bao nhiêu, để khách biết vì sao không tăng được số lượng.
+    private static string CartStockMessage(ProductVariant variant)
+    {
+        var label = string.Join(" / ", new[] { variant.KichThuoc, variant.MauSac }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        return label.Length == 0
+            ? $"Số lượng vượt quá tồn kho (còn {variant.SoLuongTon})."
+            : $"Phân loại {label} chỉ còn {variant.SoLuongTon} sản phẩm.";
     }
 
     private async Task<List<CartRow>> CartRows(int accountId)
@@ -116,15 +125,17 @@ public sealed class GioHangController(SportShopDbContext db) : ApiControllerBase
                 kichThuoc = x.BienThe == null ? null : x.BienThe.KichThuoc,
                 mauSac = x.BienThe == null ? null : x.BienThe.MauSac,
                 bienTheId = x.BienTheId,
+                tonKho = x.BienThe == null ? 0 : x.BienThe.SoLuongTon,
+                maHex = x.BienThe == null || x.BienThe.Mau == null ? null : x.BienThe.Mau.MaHex,
             }).ToListAsync();
         return items.Select(x => new CartRow(
             x.chiTietId, x.soLuong, x.sanPhamId, x.ten, x.gia, x.hinhAnh,
-            x.sku, x.kichThuoc, x.mauSac, x.bienTheId)).ToList();
+            x.sku, x.kichThuoc, x.mauSac, x.bienTheId, x.tonKho, x.maHex)).ToList();
     }
 
     private sealed record CartRow(
         int chiTietId, int soLuong, int sanPhamId, string ten, decimal gia, string? hinhAnh,
-        string? sku, string? kichThuoc, string? mauSac, int? bienTheId);
+        string? sku, string? kichThuoc, string? mauSac, int? bienTheId, int tonKho, string? maHex);
 
     public sealed record AddCartItemRequest(
         [param: Range(1, int.MaxValue)] int SanPhamId,

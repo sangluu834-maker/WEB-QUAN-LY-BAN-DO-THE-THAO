@@ -1,6 +1,7 @@
 import { api } from '../../dungChung/api.js';
 import { dinhDangTienTe } from '../../dungChung/dinhDang.js';
 import { hienThiThongBao, taoTheTrong, thoatHtml, xuLyLoi, yeuCauDangNhap } from '../../dungChung/giaoDien.js';
+import { anhSanPham, nhanPhanLoai } from '../../dungChung/phanLoai.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const vung = document.querySelector('#noi-dung-gio-hang');
@@ -13,38 +14,76 @@ document.addEventListener('DOMContentLoaded', async () => {
       vung.replaceChildren(taoTheTrong('Giỏ hàng đang trống. Hãy xem sản phẩm để bắt đầu mua sắm.'));
       return;
     }  
+    const lienKet = (muc) => `/san-pham/${Number(muc.sanPhamId)}`;
     vung.innerHTML = `
-      <div class="bang-khung"><table>
+      <div class="bang-khung"><table class="bang-gio-hang">
         <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr></thead>
-        <tbody>${gioHang.danhSach.map((muc) => `
-          <tr data-chi-tiet-id="${Number(muc.chiTietId)}">
-            <td><a href="/san-pham/${Number(muc.sanPhamId)}">${thoatHtml(muc.ten)}</a>
-              <br><small>${thoatHtml([muc.sku, muc.kichThuoc, muc.mauSac].filter(Boolean).join(' · ') || 'Biến thể mặc định')}</small></td>
-            <td>${dinhDangTienTe(muc.gia)}</td>
-            <td><input class="so-luong-gio" type="number" min="1" max="100" value="${Number(muc.soLuong)}" aria-label="Số lượng ${thoatHtml(muc.ten)}"></td>
-            <td>${dinhDangTienTe(Number(muc.gia) * Number(muc.soLuong))}</td>
-            <td><button class="nut nut-phu nut-nho nut-cap-nhat" type="button">Cập nhật</button>
-              <button class="nut nut-nguy-hiem nut-nho nut-xoa" type="button">Xóa</button></td>
-          </tr>
-        `).join('')}</tbody>
+        <tbody>${gioHang.danhSach.map((muc) => {
+          const tonKho = Number(muc.tonKho);
+          const vuotTon = Number(muc.soLuong) > tonKho;
+          return `
+          <tr data-chi-tiet-id="${Number(muc.chiTietId)}" data-ton-kho="${tonKho}" data-so-luong="${Number(muc.soLuong)}">
+            <td data-nhan="Sản phẩm"><div class="o-san-pham-gio">
+              <a href="${lienKet(muc)}"><img src="${anhSanPham(muc.hinhAnh)}" alt="${thoatHtml([muc.ten, muc.mauSac].filter(Boolean).join(' - '))}"></a>
+              <div><a href="${lienKet(muc)}"><strong>${thoatHtml(muc.ten)}</strong></a>
+                <div class="phan-loai-gio">${nhanPhanLoai(muc) || '<span class="nhan-phan-loai">Phân loại mặc định</span>'}</div>
+                <small class="mo-ta">${thoatHtml(muc.sku || '')}${tonKho > 0 ? ` · Còn ${tonKho}` : ' · Hết hàng'}</small>
+              </div></div></td>
+            <td data-nhan="Đơn giá">${dinhDangTienTe(muc.gia)}</td>
+            <td data-nhan="Số lượng"><div class="chon-so-luong">
+              <button class="nut nut-phu nut-nho nut-giam" type="button" aria-label="Giảm số lượng" ${Number(muc.soLuong) <= 1 ? 'disabled' : ''}>−</button>
+              <input class="so-luong-gio" type="number" min="1" max="${Math.max(1, Math.min(100, tonKho))}" value="${Number(muc.soLuong)}" inputmode="numeric" aria-label="Số lượng ${thoatHtml(muc.ten)}">
+              <button class="nut nut-phu nut-nho nut-tang" type="button" aria-label="Tăng số lượng" ${Number(muc.soLuong) >= tonKho ? 'disabled' : ''}>+</button>
+            </div>${vuotTon ? `<small class="loi-ton-kho">Chỉ còn ${tonKho}, hãy giảm số lượng.</small>` : ''}</td>
+            <td data-nhan="Thành tiền">${dinhDangTienTe(Number(muc.gia) * Number(muc.soLuong))}</td>
+            <td><button class="nut nut-nguy-hiem nut-nho nut-xoa" type="button">Xóa</button></td>
+          </tr>`;
+        }).join('')}</tbody>
       </table></div>
       <section class="khung-noi-dung" style="margin-top:20px">
         <p>Tổng cộng: <strong class="gia-lon">${dinhDangTienTe(gioHang.tongTien)}</strong></p>
-        <a class="nut" href="/thanh-toan">Tiếp tục thanh toán</a>
+        ${gioHang.danhSach.some((muc) => Number(muc.soLuong) > Number(muc.tonKho))
+          ? '<p class="loi-ton-kho">Có sản phẩm vượt tồn kho. Hãy giảm số lượng trước khi thanh toán.</p>'
+          : '<a class="nut" href="/thanh-toan">Tiếp tục thanh toán</a>'}
       </section>`;
 
-    vung.querySelectorAll('.nut-cap-nhat').forEach((nut) => nut.addEventListener('click', async () => {
-      const dong = nut.closest('tr');
-      const soLuong = Number(dong.querySelector('.so-luong-gio').value);
-      if (!Number.isInteger(soLuong) || soLuong < 1 || soLuong > 100) {
-        hienThiThongBao(thongBao, 'Số lượng phải từ 1 đến 100.', 'loi');
+    // Đổi số lượng: kiểm tra tồn kho của đúng cặp size-màu trước khi gửi, máy chủ vẫn kiểm tra lại.
+    async function doiSoLuong(dong, soLuong) {
+      const tonKho = Number(dong.dataset.tonKho);
+      const o = dong.querySelector('.so-luong-gio');
+      if (!Number.isInteger(soLuong) || soLuong < 1) {
+        hienThiThongBao(thongBao, 'Số lượng phải từ 1 trở lên.', 'loi');
+        o.value = dong.dataset.soLuong;
         return;
       }
+      // Đang vượt tồn (kho vừa giảm) mà khách giảm số lượng: đưa thẳng về mức còn lại.
+      if (soLuong > tonKho && tonKho > 0 && soLuong < Number(dong.dataset.soLuong)) soLuong = tonKho;
+      if (soLuong > tonKho) {
+        hienThiThongBao(thongBao, `Phân loại này chỉ còn ${tonKho} sản phẩm.`, 'loi');
+        o.value = String(Math.max(1, Math.min(tonKho, Number(dong.dataset.soLuong))));
+        return;
+      }
+      if (soLuong > 100) {
+        hienThiThongBao(thongBao, 'Mỗi lần mua tối đa 100 sản phẩm.', 'loi');
+        o.value = dong.dataset.soLuong;
+        return;
+      }
+      if (soLuong === Number(dong.dataset.soLuong)) return;
       try {
         await api.put(`/gio-hang/${dong.dataset.chiTietId}`, { soLuong });
+        hienThiThongBao(thongBao, '');
         await taiGioHang();
-      } catch (loi) { xuLyLoi(thongBao, loi); }
-    }));
+      } catch (loi) {
+        xuLyLoi(thongBao, loi);
+        await taiGioHang();
+      }
+    }
+    vung.querySelectorAll('tr[data-chi-tiet-id]').forEach((dong) => {
+      const o = dong.querySelector('.so-luong-gio');
+      dong.querySelector('.nut-giam').addEventListener('click', () => doiSoLuong(dong, Number(o.value) - 1));
+      dong.querySelector('.nut-tang').addEventListener('click', () => doiSoLuong(dong, Number(o.value) + 1));
+      o.addEventListener('change', () => doiSoLuong(dong, Number(o.value)));
+    });
     vung.querySelectorAll('.nut-xoa').forEach((nut) => nut.addEventListener('click', async () => {
       const id = nut.closest('tr').dataset.chiTietId;
       try {

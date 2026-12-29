@@ -162,7 +162,17 @@ if (!string.IsNullOrWhiteSpace(uploadedImageFolder))
         RequestPath = "/hinh-anh-san-pham",
     });
 }
-app.UseStaticFiles();
+// JS/CSS/HTML không có tên kèm phiên bản, nên bắt trình duyệt hỏi lại máy chủ (ETag) mỗi lần,
+// tránh khách giữ mã giao diện cũ sau khi deploy. Ảnh vẫn được lưu đệm như bình thường.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        var extension = Path.GetExtension(context.File.Name);
+        if (extension is ".js" or ".css" or ".html")
+            context.Context.Response.Headers.CacheControl = "no-cache";
+    },
+});
 app.UseRouting();
 app.UseCors();
 app.UseRateLimiter();

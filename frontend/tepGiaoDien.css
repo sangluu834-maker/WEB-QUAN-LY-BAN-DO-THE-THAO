@@ -220,3 +220,61 @@ td img { width: 64px; height: 54px; object-fit: cover; border-radius: 7px; }
 .khu-vuc-mau h4 { margin: 8px 0; }
 .cham-mau-nho { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: middle; border: 1px solid rgba(0, 0, 0, .2); }
 .khu-vuc-mau .anh-nho { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #e9efea; }
+
+/* Chấm màu trên thẻ sản phẩm */
+.mau-tren-the { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 16px 0; }
+.cham-mau-the {
+  width: 26px; height: 26px; padding: 0; border: 2px solid #fff; border-radius: 50%;
+  background: #e9efea center/cover no-repeat; box-shadow: 0 0 0 1px #b9c9bf; cursor: pointer;
+  color: var(--mau-chu); font-size: .62rem; font-weight: 800; line-height: 1;
+}
+.cham-mau-the.chu { background: #f0f5f1; }
+.cham-mau-the:hover, .cham-mau-the:focus-visible { box-shadow: 0 0 0 2px var(--mau-chinh-dam); outline: none; }
+.cham-mau-the[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--mau-chinh); }
+.cham-mau-the.het-hang { opacity: .45; }
+.them-mau { font-size: .85rem; font-weight: 700; }
+.ten-mau-the { margin-left: 4px; color: var(--mau-mo); font-size: .85rem; }
+.the-san-pham .anh-san-pham img { transition: opacity .15s ease; }
+
+/* Trang chi tiết: nhắc chọn đủ màu và size */
+.nhac-chon { min-height: 1.4em; margin: 8px 0 0; color: var(--mau-loi); font-weight: 600; }
+.chon-phan-loai.can-chon .danh-sach-mau, .chon-phan-loai.can-chon .danh-sach-size {
+  padding: 6px; border-radius: 12px; outline: 2px dashed var(--mau-loi);
+}
+.o-mau.het-hang { position: relative; }
+.o-mau.het-hang::after {
+  content: ''; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px;
+  background: var(--mau-loi); transform: rotate(-35deg);
+}
+#ton-kho-bien-the { color: var(--mau-mo); }
+
+/* Giỏ hàng, thanh toán và đơn hàng */
+.o-san-pham-gio { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+.o-san-pham-gio img, .dong-don img { flex: none; width: 72px; height: 72px; border-radius: 10px; object-fit: cover; background: #e9efea; }
+.phan-loai-gio { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0; font-size: .92rem; }
+.nhan-phan-loai { display: inline-flex; align-items: center; gap: 4px; }
+.chon-so-luong { display: inline-flex; align-items: center; gap: 6px; }
+.chon-so-luong .so-luong-gio { width: 64px; min-height: 36px; padding: 6px; text-align: center; }
+.chon-so-luong .nut-nho { width: 36px; padding: 0; font-size: 1.1rem; }
+.loi-ton-kho { display: block; margin-top: 4px; color: var(--mau-loi); font-weight: 600; }
+.danh-sach-dong-don { margin: 8px 0; padding: 0; list-style: none; }
+.dong-don { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--mau-vien); }
+.dong-don:last-child { border-bottom: 0; }
+.dong-don img { width: 56px; height: 56px; }
+
+@media (max-width: 600px) {
+  .cham-mau-the { width: 30px; height: 30px; }
+  .o-mau { min-width: 56px; height: 56px; }
+  .o-size { min-width: 52px; min-height: 44px; }
+  .chi-tiet-san-pham > img { max-height: 380px; }
+  /* Bảng giỏ hàng thành từng thẻ trên điện thoại */
+  .bang-gio-hang thead { display: none; }
+  .bang-gio-hang, .bang-gio-hang tbody, .bang-gio-hang tr, .bang-gio-hang td { display: block; width: 100%; }
+  .bang-gio-hang tr { padding: 12px 14px; border-bottom: 1px solid var(--mau-vien); }
+  .bang-gio-hang td { padding: 6px 0; border: 0; }
+  .bang-gio-hang td[data-nhan]:not([data-nhan="Sản phẩm"]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bang-gio-hang td[data-nhan]:not([data-nhan="Sản phẩm"])::before { content: attr(data-nhan); color: var(--mau-mo); font-weight: 600; }
+  .bang-gio-hang td:last-child { text-align: right; }
+  .o-san-pham-gio { min-width: 0; }
+}
+td details .danh-sach-dong-don { min-width: 300px; }
