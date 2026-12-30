@@ -2,7 +2,7 @@ import { api } from '../../dungChung/api.js';
 import { dinhDangNgay } from '../../dungChung/dinhDang.js';
 import { hienThiThongBao, taoTheTrong, themVaoGio, thoatHtml, xuLyLoi } from '../../dungChung/giaoDien.js';
 import { ghiNhanSanPhamVuaXem, layIdsVuaXem, taiSanPhamTheoIds } from '../../dungChung/tienIchMuaSam.js';
-import { taoTheSanPham, taoNhomTuongTacSanPham } from '../../thanhPhan/thanhPhanTheSanPham.js';
+import { layNhanSanPham, taoTheSanPham, taoNhomTuongTacSanPham } from '../../thanhPhan/thanhPhanTheSanPham.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const id = Number(location.pathname.split('/').filter(Boolean).pop() || new URLSearchParams(location.search).get('id'));
@@ -65,13 +65,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     document.title = `${sanPham.ten} | SportShop`;
     vungChiTiet.innerHTML = `
-      <img id="anh-chinh-san-pham" src="${thoatHtml(anhMacDinh)}" alt="${thoatHtml(sanPham.ten)}">
-      <div>
-        <p class="mo-ta">${thoatHtml(sanPham.tenDanhMuc || 'Đồ thể thao')}</p>
+      <div class="khung-anh-chi-tiet">
+        <img id="anh-chinh-san-pham" src="${thoatHtml(anhMacDinh)}" alt="${thoatHtml(sanPham.ten)}">
+        ${layNhanSanPham(sanPham).length ? `<span class="nhan-the-san-pham">${layNhanSanPham(sanPham)
+          .map((nhan) => `<span class="nhan-the nhan-${nhan.loai}">${thoatHtml(nhan.chu)}</span>`).join('')}</span>` : ''}
+      </div>
+      <div class="thong-tin-chi-tiet">
+        <p class="nhan-nho">${thoatHtml(sanPham.tenDanhMuc || 'Đồ thể thao')}</p>
         <h1>${thoatHtml(sanPham.ten)}</h1>
-        <p>${thoatHtml([sanPham.thuongHieu, sanPham.monTheThao].filter(Boolean).join(' · '))}</p>
+        ${[sanPham.thuongHieu, sanPham.monTheThao].filter(Boolean).length
+          ? `<p class="mo-ta">${thoatHtml([sanPham.thuongHieu, sanPham.monTheThao].filter(Boolean).join(' · '))}</p>` : ''}
         <p class="gia-lon">${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(sanPham.gia)}</p>
-        <p>${thoatHtml(sanPham.moTa || 'Sản phẩm thể thao chất lượng cao.')}</p>
+        <p class="mo-ta-san-pham">${thoatHtml(sanPham.moTa || 'Sản phẩm thể thao chất lượng cao.')}</p>
         ${coChonMau ? `
           <div class="chon-phan-loai">
             <p class="tieu-de-phan-loai">Màu: <strong id="ten-mau-chon"></strong></p>
@@ -89,13 +94,20 @@ document.addEventListener('DOMContentLoaded', async () => {
           </option>`).join('')}</select>
         </label>` : ''}
         <p id="ton-kho-bien-the"></p>
-        <label class="truong">Số lượng
-          <input id="so-luong-mua" type="number" min="1" value="1">
-        </label>
-        <button id="nut-them-gio" class="nut" type="button">Thêm vào giỏ hàng</button>
+        <div class="hang-mua">
+          <label class="truong truong-so-luong"><span class="nhan-so-luong">Số lượng</span>
+            <input id="so-luong-mua" type="number" min="1" value="1">
+          </label>
+          <button id="nut-them-gio" class="nut nut-nhan nut-lon" type="button">Thêm vào giỏ hàng</button>
+        </div>
+        <ul class="cam-ket-chi-tiet">
+          <li>Mỗi màu có ảnh riêng, xem đúng màu trước khi mua</li>
+          <li>Size hết hàng theo màu được khóa sẵn</li>
+          <li>Theo dõi trạng thái đơn trong mục Đơn hàng</li>
+        </ul>
       </div>
     `;
-    vungChiTiet.querySelector('div').append(taoNhomTuongTacSanPham(sanPham));
+    vungChiTiet.querySelector('.cam-ket-chi-tiet').before(taoNhomTuongTacSanPham(sanPham));
     try {
       ghiNhanSanPhamVuaXem(sanPham.id);
     } catch (loi) {
