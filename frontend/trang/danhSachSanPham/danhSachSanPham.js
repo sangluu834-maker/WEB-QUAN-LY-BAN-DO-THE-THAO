@@ -33,6 +33,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     selectDanhMuc.replaceChildren(new Option('Tất cả danh mục', ''));
     danhMuc.forEach((muc) => selectDanhMuc.add(new Option(muc.ten, muc.id)));
     if (thamSo.has('danhMucId')) selectDanhMuc.value = thamSo.get('danhMucId');
+    veChipDanhMuc(danhMuc);
+  }
+
+  // Chip lọc nhanh theo danh mục: chỉ đổi ô chọn danh mục rồi gửi form như bấm Tìm kiếm.
+  function veChipDanhMuc(danhMuc) {
+    const vungChip = document.querySelector('#chip-danh-muc');
+    if (!vungChip) return;
+    const taoChip = (ten, giaTri) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.dataset.danhMucId = giaTri;
+      chip.textContent = ten;
+      chip.addEventListener('click', () => {
+        selectDanhMuc.value = giaTri;
+        form.requestSubmit();
+      });
+      return chip;
+    };
+    vungChip.replaceChildren(taoChip('Tất cả', ''), ...danhMuc.map((muc) => taoChip(muc.ten, String(muc.id))));
+    capNhatChip();
+  }
+
+  function capNhatChip() {
+    document.querySelectorAll('#chip-danh-muc .chip').forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.danhMucId === selectDanhMuc.value));
+    });
+    const soBoLoc = [selectDanhMuc, inputThuongHieu, inputMonTheThao, selectKichThuoc, selectMauSac, inputGiaTu, inputGiaDen]
+      .filter((o) => o.value).length + (checkboxConHang.checked ? 1 : 0);
+    const dem = document.querySelector('#dem-bo-loc');
+    if (dem) { dem.textContent = String(soBoLoc); dem.hidden = !soBoLoc; }
   }
 
   async function taiTuyChonBoLoc() {
@@ -96,8 +127,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   form.addEventListener('submit', (suKien) => {
     suKien.preventDefault();
     trang = 1;
+    capNhatChip();
+    const boLoc = document.querySelector('#bo-loc-mo-rong');
+    if (boLoc) boLoc.open = false;
     taiSanPham();
   });
+  selectSapXep.addEventListener('change', () => form.requestSubmit());
   nutTruoc.addEventListener('click', () => { trang -= 1; taiSanPham(); });
   nutSau.addEventListener('click', () => { trang += 1; taiSanPham(); });
 
@@ -119,6 +154,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     await Promise.all([taiTuyChonBoLoc(), taiDanhMuc()]);
     ganBoLocTuUrl();
+    capNhatChip();
+    const boLocMoRong = document.querySelector('#bo-loc-mo-rong');
+    if (boLocMoRong && ['thuongHieu', 'monTheThao', 'kichThuoc', 'mauSac', 'giaTu', 'giaDen', 'chiConHang']
+      .some((khoa) => thamSo.get(khoa))) boLocMoRong.open = true;
     await taiSanPham();
     await taiSanPhamVuaXem();
   } catch (loi) {

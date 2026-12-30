@@ -22,6 +22,20 @@ export function layMauCoBan(sanPham) {
     }));
 }
 
+// Nhãn trên ảnh: "Mới" khi sản phẩm vừa thêm trong SO_NGAY_SAN_PHAM_MOI ngày;
+// "Giảm giá" chỉ khi dữ liệu có giá gốc lớn hơn giá bán (hiện API chưa trả trường này).
+const SO_NGAY_SAN_PHAM_MOI = 30;
+export function layNhanSanPham(sanPham) {
+  const nhan = [];
+  const giaGoc = Number(sanPham.giaGoc ?? sanPham.giaCu);
+  const gia = Number(sanPham.gia);
+  if (giaGoc > gia && gia > 0) nhan.push({ loai: 'giam-gia', chu: `Giảm ${Math.round((1 - gia / giaGoc) * 100)}%` });
+  const ngayTao = Date.parse(sanPham.ngayTao || '');
+  if (Number.isFinite(ngayTao) && Date.now() - ngayTao < SO_NGAY_SAN_PHAM_MOI * 86400000) nhan.push({ loai: 'moi', chu: 'Mới' });
+  if (Number(sanPham.soLuongTon) < 1) nhan.push({ loai: 'het', chu: 'Hết hàng' });
+  return nhan;
+}
+
 export function taoTheSanPham(sanPham, khiBamThemVaoGio) {
   const variants = sanPham.bienThes || [];
   const stock = Number(sanPham.soLuongTon);
@@ -29,6 +43,8 @@ export function taoTheSanPham(sanPham, khiBamThemVaoGio) {
   const mauSacs = layMauCoBan(sanPham);
   const anhGoc = sanPham.hinhAnh || ANH_MAC_DINH;
   const duongDan = `/san-pham/${Number(sanPham.id)}`;
+  const nhanSanPham = layNhanSanPham(sanPham);
+  const giaGoc = Number(sanPham.giaGoc ?? sanPham.giaCu) || 0;
   const the = document.createElement('div');
   the.className = 'the-san-pham';
   const chamMau = (mau) => {
@@ -43,6 +59,8 @@ export function taoTheSanPham(sanPham, khiBamThemVaoGio) {
   the.innerHTML = `
     <a class="anh-san-pham" href="${duongDan}">
       <img src="${thoatHtml(anhGoc)}" alt="${thoatHtml(sanPham.ten)}" loading="lazy" />
+      ${nhanSanPham.length ? `<span class="nhan-the-san-pham">${nhanSanPham
+        .map((nhan) => `<span class="nhan-the nhan-${nhan.loai}">${thoatHtml(nhan.chu)}</span>`).join('')}</span>` : ''}
     </a>
     ${mauSacs.length ? `<div class="mau-tren-the" role="group" aria-label="Màu của ${thoatHtml(sanPham.ten)}">
       ${mauSacs.slice(0, 6).map(chamMau).join('')}
@@ -53,7 +71,8 @@ export function taoTheSanPham(sanPham, khiBamThemVaoGio) {
     ${sanPham.tenDanhMuc ? `<p class="nhan-danh-muc">${thoatHtml(sanPham.tenDanhMuc)}</p>` : ''}
     ${[sanPham.thuongHieu, sanPham.monTheThao].filter(Boolean).length
       ? `<p class="mo-ta">${thoatHtml([sanPham.thuongHieu, sanPham.monTheThao].filter(Boolean).join(' · '))}</p>` : ''}
-    <p>${dinhDangTienTe(sanPham.gia)}</p>
+    <p class="gia-the">${dinhDangTienTe(sanPham.gia)}${giaGoc > Number(sanPham.gia)
+      ? ` <s class="gia-goc">${dinhDangTienTe(giaGoc)}</s>` : ''}</p>
     <button class="nut nut-mua" type="button" ${stock < 1 ? 'disabled' : ''}>
       ${stock < 1 ? 'Hết hàng' : quickAddVariant ? 'Thêm vào giỏ' : 'Chọn phân loại'}
     </button>

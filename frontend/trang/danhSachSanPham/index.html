@@ -8,61 +8,76 @@
 </head>
 <body>
   <header class="dau-trang"><div data-vung-dieu-huong></div></header>
-  <main data-trang="danhSachSanPham">
-    <div class="tieu-de-trang">
-      <p class="mo-ta">Lựa chọn đồ thể thao phù hợp với bạn</p>
-      <h1>Sản phẩm</h1>
+  <section class="dau-trang-danh-muc" aria-labelledby="tieu-de-danh-sach">
+    <div class="noi-dung-dau-danh-muc">
+      <p class="nhan-nho">Lựa chọn đồ thể thao phù hợp với bạn</p>
+      <h1 id="tieu-de-danh-sach">Sản phẩm</h1>
+      <nav id="chip-danh-muc" class="chip-danh-muc" aria-label="Lọc nhanh theo danh mục"></nav>
     </div>
-    <form id="form-tim-kiem" class="thanh-cong-cu">
-      <label class="truong">Tìm sản phẩm
-        <input id="tu-khoa" name="tuKhoa" type="search" placeholder="Ví dụ: giày chạy bộ">
-      </label>
-      <label class="truong">Danh mục
-        <select id="loc-danh-muc" name="danhMucId"><option value="">Tất cả danh mục</option></select>
-      </label>
-      <label class="truong">Thương hiệu
-        <select id="loc-thuong-hieu" name="thuongHieu"><option value="">Tất cả thương hiệu</option></select>
-      </label>
-      <label class="truong">Môn thể thao
-        <select id="loc-mon-the-thao" name="monTheThao"><option value="">Tất cả môn thể thao</option></select>
-      </label>
-      <label class="truong">Giá từ
-        <input id="gia-tu" name="giaTu" type="number" min="0" step="1000" inputmode="numeric" placeholder="0">
-      </label>
-      <label class="truong">Giá đến
-        <input id="gia-den" name="giaDen" type="number" min="0" step="1000" inputmode="numeric" placeholder="Không giới hạn">
-      </label>
-      <label class="truong">Kích thước
-        <select id="loc-kich-thuoc" name="kichThuoc"><option value="">Tất cả kích thước</option></select>
-      </label>
-      <label class="truong">Màu sắc
-        <select id="loc-mau-sac" name="mauSac"><option value="">Tất cả màu sắc</option></select>
-      </label>
-      <label class="truong">Sắp xếp
-        <select id="sap-xep" name="sapXep">
-          <option value="moi_nhat">Mới nhất</option>
-          <option value="gia_tang_dan">Giá thấp đến cao</option>
-          <option value="gia_giam_dan">Giá cao đến thấp</option>
-          <option value="ten_a_z">Tên A-Z</option>
-        </select>
-      </label>
-      <label class="truong truong-checkbox"><input id="chi-con-hang" name="chiConHang" type="checkbox"> Chỉ xem hàng còn tồn</label>
-      <button class="nut" type="submit">Tìm kiếm</button>
-      <a class="nut nut-phu" href="/san-pham">Xóa bộ lọc</a>
+  </section>
+  <main data-trang="danhSachSanPham" class="trang-danh-sach">
+    <form id="form-tim-kiem" class="thanh-cong-cu bo-loc">
+      <div class="hang-bo-loc-chinh">
+        <label class="truong truong-tim-kiem"><span class="an-nhan">Tìm sản phẩm</span>
+          <input id="tu-khoa" name="tuKhoa" type="search" placeholder="Tìm sản phẩm, ví dụ: giày chạy bộ">
+        </label>
+        <label class="truong truong-sap-xep"><span class="an-nhan">Sắp xếp</span>
+          <select id="sap-xep" name="sapXep">
+            <option value="moi_nhat">Mới nhất</option>
+            <option value="gia_tang_dan">Giá thấp đến cao</option>
+            <option value="gia_giam_dan">Giá cao đến thấp</option>
+            <option value="ten_a_z">Tên A-Z</option>
+          </select>
+        </label>
+        <button class="nut" type="submit">Tìm kiếm</button>
+      <details id="bo-loc-mo-rong" class="bo-loc-mo-rong">
+        <summary><span aria-hidden="true">☰</span> Bộ lọc <span id="dem-bo-loc" class="dem-bo-loc" hidden></span></summary>
+        <div class="bang-bo-loc">
+        <div class="luoi-bo-loc">
+          <label class="truong">Danh mục
+            <select id="loc-danh-muc" name="danhMucId"><option value="">Tất cả danh mục</option></select>
+          </label>
+          <label class="truong">Thương hiệu
+            <select id="loc-thuong-hieu" name="thuongHieu"><option value="">Tất cả thương hiệu</option></select>
+          </label>
+          <label class="truong">Môn thể thao
+            <select id="loc-mon-the-thao" name="monTheThao"><option value="">Tất cả môn thể thao</option></select>
+          </label>
+          <label class="truong">Kích thước
+            <select id="loc-kich-thuoc" name="kichThuoc"><option value="">Tất cả kích thước</option></select>
+          </label>
+          <label class="truong">Màu sắc
+            <select id="loc-mau-sac" name="mauSac"><option value="">Tất cả màu sắc</option></select>
+          </label>
+          <label class="truong">Giá từ
+            <input id="gia-tu" name="giaTu" type="number" min="0" step="1000" inputmode="numeric" placeholder="0">
+          </label>
+          <label class="truong">Giá đến
+            <input id="gia-den" name="giaDen" type="number" min="0" step="1000" inputmode="numeric" placeholder="Không giới hạn">
+          </label>
+          <label class="truong truong-checkbox"><input id="chi-con-hang" name="chiConHang" type="checkbox"> Chỉ xem hàng còn tồn</label>
+        </div>
+        <div class="hang-nut hang-nut-bo-loc">
+          <button class="nut" type="submit">Áp dụng bộ lọc</button>
+          <a class="nut nut-phu" href="/san-pham">Xóa bộ lọc</a>
+        </div>
+        </div>
+      </details>
+      </div>
     </form>
     <div id="thong-bao-san-pham" class="thong-bao" role="status" hidden></div>
-    <p id="tong-so-san-pham" class="mo-ta"></p>
+    <p id="tong-so-san-pham" class="tong-so-san-pham"></p>
+    <div id="danh-sach-san-pham" class="luoi-san-pham"></div>
+    <div class="hang-nut phan-trang">
+      <button id="trang-truoc" class="nut nut-phu" type="button">← Trang trước</button>
+      <span id="so-trang"></span>
+      <button id="trang-sau" class="nut nut-phu" type="button">Trang sau →</button>
+    </div>
     <section id="san-pham-vua-xem" aria-labelledby="tieu-de-vua-xem" hidden>
       <h2 id="tieu-de-vua-xem">Bạn vừa xem</h2>
       <div id="thong-bao-vua-xem" class="thong-bao" role="status" hidden></div>
       <div id="danh-sach-vua-xem" class="luoi-san-pham"></div>
     </section>
-    <div id="danh-sach-san-pham" class="luoi-san-pham"></div>
-    <div class="hang-nut">
-      <button id="trang-truoc" class="nut nut-phu" type="button">Trang trước</button>
-      <span id="so-trang"></span>
-      <button id="trang-sau" class="nut nut-phu" type="button">Trang sau</button>
-    </div>
   </main>
   <footer class="chan-trang">SportShop - Lựa chọn chất lượng cho mỗi buổi tập.</footer>
   <script type="module" src="/ungDung.js"></script>
