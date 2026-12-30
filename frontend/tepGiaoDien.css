@@ -901,3 +901,25 @@ form[hidden], section[hidden] { display: none; }
   .bang-gio-hang .nut-xoa { min-height: 30px; padding: 4px 12px; font-size: .8rem; }
   .trang-mua-hang .tieu-de-trang { margin-bottom: 20px; }
 }
+
+/* ---------- Bước 5: tinh chỉnh chung và điện thoại ---------- */
+.tieu-de-trang > p.mo-ta:first-child, .form-khung > p.mo-ta:first-child {
+  margin: 0 0 10px; color: var(--mau-nhan); font-size: .8rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+}
+.khung-noi-dung > :first-child, .khung-noi-dung > :first-child > h2:first-child, .khung-noi-dung > h2:first-child, .khung-noi-dung > h3:first-child { margin-top: 0; }
+.form-khung button[type="submit"].nut { width: 100%; }
+.bang-so-sanh th:first-child, .bang-so-sanh td:first-child { position: sticky; left: 0; z-index: 1; }
+.bang-so-sanh td:first-child { background: var(--mau-xam-nen); }
+@media (max-width: 600px) {
+  /* Thanh điều hướng cuộn ngang: làm mờ mép phải để báo còn liên kết */
+  .thanh-dieu-huong { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); padding-right: 40px; }
+  .thanh-dieu-huong a, .thanh-dieu-huong button { padding: 8px 8px; font-size: .84rem; }
+  .thanh-dieu-huong a:first-child { font-size: 1.2rem; margin-right: 6px; }
+  .tuong-tac-san-pham { gap: 6px; }
+  .tuong-tac-san-pham .nut-nho { min-width: 0; padding: 4px 4px; font-size: .72rem; white-space: nowrap; letter-spacing: 0; }
+  .bang-so-sanh th:first-child, .bang-so-sanh td:first-child { min-width: 96px; max-width: 110px; padding: 12px 10px; font-size: .72rem; }
+  .bang-so-sanh td { min-width: 160px; }
+  h1 { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+}
+.hang-nut > h2, .hang-nut > h3 { margin: 0; }
+.dong-don img { object-fit: contain; mix-blend-mode: multiply; background: var(--mau-xam-the); }
