@@ -4,42 +4,190 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SportShop - trang phục và dụng cụ thể thao chính hãng.">
-  <title>SportShop | Đồ thể thao cho mọi hành trình</title>  
+  <title>SportShop | Đồ thể thao cho mọi hành trình</title>
   <link rel="stylesheet" href="/tepGiaoDien.css">
 </head>
 <body>
   <header class="dau-trang"><div data-vung-dieu-huong></div></header>
-  <main data-trang="trangChu">
-    <section class="banner">
+  <main data-trang="trangChu" class="trang-chu">
+    <section class="banner" aria-labelledby="tieu-de-banner">
       <div>
-        <p>SPORTSHOP - KHỎE MỖI NGÀY</p>
-        <h1>Sẵn sàng cho bước tiến tiếp theo của bạn.</h1>
-        <p>Trang phục và dụng cụ thể thao được lựa chọn kỹ, giúp bạn tập luyện tự tin hơn.</p>
-        <a class="nut" href="/san-pham">Khám phá sản phẩm</a>
+        <p class="nhan-nho">SportShop · Bộ sưu tập mới</p>
+        <h1 id="tieu-de-banner">Vượt giới hạn. <em>Bứt phá</em> mỗi ngày.</h1>
+        <p>Giày, trang phục và dụng cụ thể thao cho từng buổi chạy, từng trận đấu, từng giờ tập. Chọn đúng màu, đúng size, sẵn sàng ra sân.</p>
+        <div class="hang-nut-banner">
+          <a class="nut nut-lon" href="/san-pham">Mua ngay <span aria-hidden="true">→</span></a>
+          <a class="nut nut-phu nut-lon" href="#tieu-de-mon-the-thao">Chọn môn thể thao</a>
+        </div>
+        <div class="chi-so-banner">
+          <div><strong id="so-mau-san-pham">24</strong><span>mẫu sản phẩm</span></div>
+          <div><strong id="so-danh-muc">4</strong><span>danh mục</span></div>
+          <div><strong>8</strong><span>môn thể thao</span></div>
+        </div>
+      </div>
+      <a class="anh-banner" href="/san-pham/1" aria-label="Xem Giày chạy bộ Pro X">
+        <img src="/hinh-anh-san-pham/ai-1-1797658242.jpg" alt="Giày chạy bộ Pro X" width="560" height="560" fetchpriority="high">
+        <span class="nhan-gia-banner"><small>Giày chạy bộ Pro X</small><strong id="gia-banner">Xem ngay</strong></span>
+      </a>
+    </section>
+
+    <div class="dai-chu-chay" aria-hidden="true">
+      <div>
+        <span>Chạy nhanh hơn</span><span>Tập mạnh hơn</span><span>Đi xa hơn</span><span>Không bỏ cuộc</span>
+        <span>Chạy nhanh hơn</span><span>Tập mạnh hơn</span><span>Đi xa hơn</span><span>Không bỏ cuộc</span>
+      </div>
+    </div>
+
+    <section aria-labelledby="tieu-de-mon-the-thao">
+      <div class="dau-muc">
+        <div>
+          <p class="nhan-nho">Mua theo môn</p>
+          <h2 id="tieu-de-mon-the-thao">Bạn chơi môn gì?</h2>
+        </div>
+        <a class="lien-ket-mui-ten" href="/san-pham">Tất cả sản phẩm <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="luoi-mon-the-thao">
+        <a class="the-mon" href="/san-pham?tuKhoa=b%C3%B3ng%20%C4%91%C3%A1">
+          <img src="/hinh-anh-san-pham/ai-4-1797658248.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Bóng đá</strong><small>Bóng, áo đấu</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+        <a class="the-mon" href="/san-pham?tuKhoa=ch%E1%BA%A1y%20b%E1%BB%99">
+          <img src="/hinh-anh-san-pham/ai-1-1797658242.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Chạy bộ</strong><small>Giày, quần short</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+        <a class="the-mon" href="/san-pham?danhMucId=3">
+          <img src="/hinh-anh-san-pham/ai-3-1797658247.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Gym</strong><small>Tạ, dây kháng lực</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+        <a class="the-mon" href="/san-pham?tuKhoa=c%E1%BA%A7u%20l%C3%B4ng">
+          <img src="/hinh-anh-san-pham/ai-22-1797658237.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Cầu lông</strong><small>Cầu thi đấu</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+        <a class="the-mon" href="/san-pham?tuKhoa=b%C3%B3ng%20r%E1%BB%95">
+          <img src="/hinh-anh-san-pham/ai-6-1797658204.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Bóng rổ</strong><small>Giày cổ cao, bóng</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+        <a class="the-mon" href="/san-pham?tuKhoa=tennis">
+          <img src="/hinh-anh-san-pham/ai-7-1797658206.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Tennis</strong><small>Giày, bóng</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+        <a class="the-mon" href="/san-pham?tuKhoa=yoga">
+          <img src="/hinh-anh-san-pham/ai-16-1797658225.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Yoga</strong><small>Thảm tập</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+        <a class="the-mon" href="/san-pham?tuKhoa=leo%20n%C3%BAi">
+          <img src="/hinh-anh-san-pham/ai-9-1797658211.jpg" alt="" loading="lazy">
+          <span class="chu-the-mon"><span><strong>Leo núi</strong><small>Giày trail</small></span><span class="mui-ten-tron" aria-hidden="true">→</span></span>
+        </a>
+      </div>
+      <div id="danh-sach-danh-muc" class="danh-sach-lien-ket" aria-label="Danh mục sản phẩm"></div>
+    </section>
+
+    <section id="khu-vuc-ban-chay" aria-labelledby="tieu-de-ban-chay">
+      <div class="dau-muc">
+        <div>
+          <p class="nhan-nho">Được chọn nhiều</p>
+          <h2 id="tieu-de-ban-chay">Bán chạy</h2>
+        </div>
+        <a class="lien-ket-mui-ten" href="/san-pham">Xem thêm <span aria-hidden="true">→</span></a>
+      </div>
+      <div id="thong-bao-ban-chay" class="thong-bao" role="status" hidden></div>
+      <div id="san-pham-ban-chay" class="luoi-san-pham"></div>
+    </section>
+
+    <section class="dai-uu-dai" aria-labelledby="tieu-de-uu-dai">
+      <div>
+        <p class="nhan-nho">Khuyến mãi</p>
+        <h2 id="tieu-de-uu-dai">Giá tốt dưới 300K</h2>
+        <p>Đồ tập thiết yếu giá mềm: áo thun, quần short, dây nhảy, cầu lông và nhiều món khác cho buổi tập tiếp theo.</p>
+        <a class="nut nut-lon" href="/san-pham?giaDen=300000&amp;sapXep=gia_tang_dan">Săn ưu đãi <span aria-hidden="true">→</span></a>
+      </div>
+      <div id="anh-uu-dai" class="anh-uu-dai">
+        <a href="/san-pham/2"><img src="/hinh-anh-san-pham/ai-2-1797658244.jpg" alt="Áo thun thể thao thoáng khí" loading="lazy"></a>
+        <a href="/san-pham/11"><img src="/hinh-anh-san-pham/ai-11-1797658215.jpg" alt="Quần short chạy bộ" loading="lazy"></a>
+        <a href="/san-pham/15"><img src="/hinh-anh-san-pham/ai-15-1797658223.jpg" alt="Dây nhảy tốc độ" loading="lazy"></a>
       </div>
     </section>
-    <section aria-labelledby="tieu-de-danh-muc">
-      <h2 id="tieu-de-danh-muc">Danh mục nổi bật</h2>
-      <div id="danh-sach-danh-muc" class="danh-sach-lien-ket"></div>
+
+    <section id="khu-vuc-gia-tot" aria-labelledby="tieu-de-gia-tot">
+      <div class="dau-muc">
+        <div>
+          <p class="nhan-nho">Ưu đãi</p>
+          <h2 id="tieu-de-gia-tot">Giá tốt cho bạn</h2>
+        </div>
+        <a class="lien-ket-mui-ten" href="/san-pham?giaDen=300000&amp;sapXep=gia_tang_dan">Xem tất cả <span aria-hidden="true">→</span></a>
+      </div>
+      <div id="thong-bao-gia-tot" class="thong-bao" role="status" hidden></div>
+      <div id="san-pham-gia-tot" class="luoi-san-pham"></div>
     </section>
+
     <section aria-labelledby="tieu-de-san-pham">
-      <h2 id="tieu-de-san-pham">Sản phẩm mới nhất</h2>
+      <div class="dau-muc">
+        <div>
+          <p class="nhan-nho">Vừa lên kệ</p>
+          <h2 id="tieu-de-san-pham">Sản phẩm mới nhất</h2>
+        </div>
+        <a class="lien-ket-mui-ten" href="/san-pham">Xem tất cả sản phẩm <span aria-hidden="true">→</span></a>
+      </div>
       <div id="thong-bao-trang-chu" class="thong-bao" role="status" hidden></div>
       <div id="san-pham-noi-bat" class="luoi-san-pham"></div>
-      <p><a class="nut nut-phu" href="/san-pham">Xem tất cả sản phẩm</a></p>
     </section>
+
     <section id="khu-vuc-goi-y" aria-labelledby="tieu-de-goi-y" hidden>
-      <h2 id="tieu-de-goi-y">Gợi ý dành cho bạn</h2>
+      <div class="dau-muc"><div><p class="nhan-nho">Dành riêng cho bạn</p><h2 id="tieu-de-goi-y">Gợi ý dành cho bạn</h2></div></div>
       <div id="thong-bao-goi-y" class="thong-bao" role="status" hidden></div>
       <div id="danh-sach-goi-y" class="luoi-san-pham"></div>
     </section>
     <section id="khu-vuc-vua-xem" aria-labelledby="tieu-de-vua-xem" hidden>
-      <h2 id="tieu-de-vua-xem">Bạn vừa xem</h2>
+      <div class="dau-muc"><div><p class="nhan-nho">Lịch sử</p><h2 id="tieu-de-vua-xem">Bạn vừa xem</h2></div></div>
       <div id="thong-bao-vua-xem" class="thong-bao" role="status" hidden></div>
       <div id="danh-sach-vua-xem" class="luoi-san-pham"></div>
     </section>
+
+    <section class="dai-cam-ket" aria-label="Mua sắm tại SportShop">
+      <div><b aria-hidden="true">◎</b><strong>Đúng màu, đúng size</strong><span>Mỗi màu có ảnh riêng, size S–XXL rõ ràng.</span></div>
+      <div><b aria-hidden="true">▣</b><strong>Tồn kho minh bạch</strong><span>Size hết hàng được khóa ngay khi chọn màu.</span></div>
+      <div><b aria-hidden="true">➜</b><strong>Theo dõi đơn hàng</strong><span>Xem trạng thái từng đơn trong tài khoản.</span></div>
+      <div><b aria-hidden="true">♥</b><strong>Yêu thích &amp; so sánh</strong><span>Lưu món ưng ý, so sánh tối đa 4 sản phẩm.</span></div>
+    </section>
   </main>
-  <footer class="chan-trang">SportShop - Đồng hành cùng đam mê thể thao.</footer>
+  <footer class="chan-trang chan-trang-day-du">
+    <div class="chan-trang-luoi">
+      <div>
+        <p class="logo-chan-trang">SportShop<span>.</span></p>
+        <p>Đồng hành cùng đam mê thể thao — từ buổi chạy sáng đến trận đấu cuối tuần.</p>
+      </div>
+      <div>
+        <h3>Mua sắm</h3>
+        <ul>
+          <li><a href="/san-pham">Tất cả sản phẩm</a></li>
+          <li><a href="/san-pham?danhMucId=1">Giày thể thao</a></li>
+          <li><a href="/san-pham?danhMucId=2">Quần áo thể thao</a></li>
+          <li><a href="/san-pham?danhMucId=3">Dụng cụ tập luyện</a></li>
+          <li><a href="/san-pham?danhMucId=4">Bóng thể thao</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tài khoản</h3>
+        <ul>
+          <li><a href="/gio-hang">Giỏ hàng</a></li>
+          <li><a href="/don-hang">Đơn hàng của tôi</a></li>
+          <li><a href="/tai-khoan">Thông tin tài khoản</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tiện ích</h3>
+        <ul>
+          <li><a href="/yeu-thich">Yêu thích</a></li>
+          <li><a href="/so-sanh">So sánh sản phẩm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="chan-trang-duoi">
+      <span>© SportShop. Đồng hành cùng đam mê thể thao.</span>
+      <span>Vượt giới hạn — Bứt phá mỗi ngày.</span>
+    </div>
+  </footer>
   <script type="module" src="/ungDung.js"></script>
   <script type="module" src="/trang/trangChu/trangChu.js"></script>
 </body>
