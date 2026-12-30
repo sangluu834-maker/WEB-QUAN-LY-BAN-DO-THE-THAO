@@ -10,6 +10,8 @@ namespace SportShop.Mvc.Controllers;
 [Authorize(Roles = "quan_tri")]
 public sealed class BaoCaoController(SportShopDbContext db) : ApiControllerBase
 {
+    private const int LowStockThreshold = 5;
+
     [HttpGet("doanh-thu")]
     public async Task<IActionResult> Revenue([FromQuery] string tuNgay, [FromQuery] string denNgay)
     {
@@ -62,6 +64,36 @@ public sealed class BaoCaoController(SportShopDbContext db) : ApiControllerBase
                                      productGroup.Key.Ten,
                                      tongSoLuongBan = productGroup.Sum(x => x.SoLuong),
                                  }).Take(5).ToListAsync();
-        return Success(new { theoTrangThai = statuses, sanPhamBanChay = bestSellers });
+
+        var revenueSince = DateTime.UtcNow.AddDays(-30);
+        var paidAmounts = await (from order in db.DonHang.AsNoTracking()
+                                 join payment in db.ThanhToan.AsNoTracking() on order.Id equals payment.DonHangId
+                                 where payment.TrangThai == "da_thanh_toan" && order.NgayTao >= revenueSince
+                                 select (double)payment.SoTien).ToListAsync();
+
+        var activeProducts = await db.SanPham.AsNoTracking()
+            .Where(product => product.TrangThai == "dang_ban")
+            .Select(product => new
+            {
+                product.Id,
+                product.Ten,
+                soLuongTon = product.BienThes.Where(variant => variant.TrangThai == "dang_ban").Sum(variant => variant.SoLuongTon),
+            })
+            .ToListAsync();
+        var lowStock = activeProducts
+            .Where(product => product.soLuongTon <= LowStockThreshold)
+            .OrderBy(product => product.soLuongTon).ThenBy(product => product.Ten)
+            .ToList();
+
+        return Success(new
+        {
+            theoTrangThai = statuses,
+            sanPhamBanChay = bestSellers,
+            doanhThu30Ngay = (decimal)paidAmounts.Sum(),
+            soDonDaThanhToan30Ngay = paidAmounts.Count,
+            soSanPhamDangBan = activeProducts.Count,
+            nguongSapHet = LowStockThreshold,
+            sanPhamSapHet = lowStock,
+        });
     }
 }

@@ -195,6 +195,18 @@ public sealed class BackendTests : IClassFixture<SportShopFactory>
         Assert.Equal(HttpStatusCode.OK, revenueReport.StatusCode);
         var overviewReport = await _client.GetAsync("/api/bao-cao/tong-quan");
         Assert.Equal(HttpStatusCode.OK, overviewReport.StatusCode);
+        using (var overviewJson = JsonDocument.Parse(await overviewReport.Content.ReadAsStringAsync()))
+        {
+            var overview = overviewJson.RootElement.GetProperty("duLieu");
+            Assert.Equal(JsonValueKind.Array, overview.GetProperty("theoTrangThai").ValueKind);
+            Assert.Equal(JsonValueKind.Array, overview.GetProperty("sanPhamBanChay").ValueKind);
+            Assert.True(overview.GetProperty("doanhThu30Ngay").GetDecimal() >= 0);
+            Assert.True(overview.GetProperty("soDonDaThanhToan30Ngay").GetInt32() >= 0);
+            Assert.True(overview.GetProperty("soSanPhamDangBan").GetInt32() > 0);
+            var threshold = overview.GetProperty("nguongSapHet").GetInt32();
+            Assert.All(overview.GetProperty("sanPhamSapHet").EnumerateArray(),
+                product => Assert.True(product.GetProperty("soLuongTon").GetInt32() <= threshold));
+        }
 
         await using (var expireScope = _factory.Services.CreateAsyncScope())
         {
