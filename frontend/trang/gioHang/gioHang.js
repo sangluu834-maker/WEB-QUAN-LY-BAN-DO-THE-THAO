@@ -15,8 +15,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }  
     const lienKet = (muc) => `/san-pham/${Number(muc.sanPhamId)}`;
+    const tongSoLuong = gioHang.danhSach.reduce((tong, muc) => tong + Number(muc.soLuong), 0);
     vung.innerHTML = `
-      <div class="bang-khung"><table class="bang-gio-hang">
+      <div class="bo-cuc-gio-hang"><div class="bang-khung"><table class="bang-gio-hang">
         <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr></thead>
         <tbody>${gioHang.danhSach.map((muc) => {
           const tonKho = Number(muc.tonKho);
@@ -36,16 +37,20 @@ document.addEventListener('DOMContentLoaded', async () => {
               <button class="nut nut-phu nut-nho nut-tang" type="button" aria-label="Tăng số lượng" ${Number(muc.soLuong) >= tonKho ? 'disabled' : ''}>+</button>
             </div>${vuotTon ? `<small class="loi-ton-kho">Chỉ còn ${tonKho}, hãy giảm số lượng.</small>` : ''}</td>
             <td data-nhan="Thành tiền">${dinhDangTienTe(Number(muc.gia) * Number(muc.soLuong))}</td>
-            <td><button class="nut nut-nguy-hiem nut-nho nut-xoa" type="button">Xóa</button></td>
+            <td class="o-xoa"><button class="nut nut-nguy-hiem nut-nho nut-xoa" type="button">Xóa</button></td>
           </tr>`;
         }).join('')}</tbody>
       </table></div>
-      <section class="khung-noi-dung" style="margin-top:20px">
-        <p>Tổng cộng: <strong class="gia-lon">${dinhDangTienTe(gioHang.tongTien)}</strong></p>
+      <section class="khung-noi-dung tom-tat-gio" aria-label="Tóm tắt đơn hàng">
+        <h2>Tóm tắt</h2>
+        <p class="dong-tom-tat"><span>Số sản phẩm</span><span>${tongSoLuong}</span></p>
+        <p class="dong-tom-tat dong-tong"><span>Tổng cộng:</span> <strong class="gia-lon">${dinhDangTienTe(gioHang.tongTien)}</strong></p>
+        <p class="ghi-chu-tom-tat">Mã khuyến mãi nhập ở bước thanh toán.</p>
         ${gioHang.danhSach.some((muc) => Number(muc.soLuong) > Number(muc.tonKho))
           ? '<p class="loi-ton-kho">Có sản phẩm vượt tồn kho. Hãy giảm số lượng trước khi thanh toán.</p>'
-          : '<a class="nut" href="/thanh-toan">Tiếp tục thanh toán</a>'}
-      </section>`;
+          : '<a class="nut nut-nhan nut-lon" href="/thanh-toan">Tiếp tục thanh toán</a>'}
+        <a class="lien-ket-mui-ten" href="/san-pham">Tiếp tục mua sắm <span aria-hidden="true">→</span></a>
+      </section></div>`;
 
     // Đổi số lượng: kiểm tra tồn kho của đúng cặp size-màu trước khi gửi, máy chủ vẫn kiểm tra lại.
     async function doiSoLuong(dong, soLuong) {
